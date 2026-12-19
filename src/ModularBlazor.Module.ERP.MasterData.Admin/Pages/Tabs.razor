@@ -1,0 +1,16 @@
+@inject IStringLocalizerFactory Texts
+
+<nav class="mn-actions" aria-label="@L["Master data"]">
+  <a class="@Class("erp-masterdata")" href="erp-masterdata">@L["Companies"]</a>
+  <a class="@Class("erp-masterdata/currencies")" href="erp-masterdata/currencies">@L["Currencies"]</a>
+  <a class="@Class("erp-masterdata/rates")" href="erp-masterdata/rates">@L["Exchange rates"]</a>
+</nav>
+
+@code {
+  [Parameter, EditorRequired] public string Current { get; set; } = "";
+
+  private IStringLocalizer L => Texts.Create(typeof(MasterDataPageBase));
+
+  private string Class(string route) =>
+    $"mud-button-root mud-button-medium {(route == Current ? "mud-button-filled mud-button-primary" : "mud-button-text mud-button-surface")}";
+}

@@ -1,0 +1,117 @@
+@page "/erp-masterdata/currencies"
+@inherits MasterDataPageBase
+
+<PageHeader Title="@L["Currencies"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/currencies" />
+    <div class="mn-actions">
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="AddStandardAsync" disabled="@Busy">@L["Add common currencies"]</button>
+      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New currency"]</button>
+    </div>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(_form.Version is null ? L["New currency"] : L["Currency {0}", _form.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (_form.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="3" @bind="_form.Code" /></label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        <label class="mn-field">@L["Decimals"]<input id="md-decimals" type="number" class="mud-input-slot" min="0" max="4" @bind="_form.Decimals" /></label>
+        @if (_form.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No currencies yet."]" />
+  </section>
+</div>
+
+@code {
+  private sealed class CurrencyForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public int? Decimals { get; set; }
+    public bool IsActive { get; set; } = true;
+  }
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "decimals", title = L["Decimals"].Value, type = "number", width = "120px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<CurrencyDto> _currencies = [];
+  private CurrencyForm? _form;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender) await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    _currencies = [.. await Api.ListCurrenciesAsync()];
+    if (_table is not null)
+      await _table.SetDataAsync(_currencies.Select(c => (object)new
+      {
+        id = c.Code,
+        name = Name(c.NameEn, c.NameAr),
+        decimals = c.Decimals,
+        state = c.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private void OpenCreate() => _form = new CurrencyForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_currencies.FirstOrDefault(c => c.Code == code) is not { } c) return;
+    _form = new CurrencyForm { Version = c.Version, Code = c.Code, NameEn = c.NameEn, NameAr = c.NameAr, Decimals = c.Decimals, IsActive = c.IsActive };
+  }
+
+  private Task AddStandardAsync() => RunAsync(async () =>
+  {
+    var added = await Api.AddStandardCurrenciesAsync();
+    await MudTail.ToastAsync(L["{0} currencies added.", added.Count], "success");
+  }, then: LoadAsync);
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdateCurrencyAsync(f.Code, new CurrencyEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, Decimals = f.Decimals ?? 2, IsActive = f.IsActive });
+      else
+        await Api.CreateCurrencyAsync(new NewCurrency { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, Decimals = f.Decimals });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

@@ -1,0 +1,28 @@
+namespace ModularBlazor.Module.ERP.MasterData.UseCases;
+
+/// <summary>
+/// The module's integration events. Each carries the whole record, keyed by codes, so a module that keeps a copy
+/// replaces it with what arrives (a lower version than the copy's is stale). Never change a published version's data:
+/// add a <c>v2</c> next to it.
+/// </summary>
+public static class MasterDataEvents
+{
+    public const string CompanyChanged = "erp-masterdata.company-changed.v1";
+    public const string CurrencyChanged = "erp-masterdata.currency-changed.v1";
+    public const string ExchangeRateChanged = "erp-masterdata.exchange-rate-changed.v1";
+
+    /// <summary>Organization's unit moves, to keep the companies' unit paths.</summary>
+    public const string UnitMoved = "org.unit-moved.v1";
+
+    /// <summary>The patterns this module handles (the manifest's <c>Subscriptions</c>).</summary>
+    public static IReadOnlyList<string> Subscriptions { get; } = [UnitMoved];
+}
+
+public sealed record CompanyChanged(
+    string Code, string NameEn, string NameAr, string BaseCurrency, string Country, int FiscalYearStartMonth,
+    Guid? UnitId, string? UnitPath, bool IsActive, int Version);
+
+public sealed record CurrencyChanged(string Code, string NameEn, string NameAr, int Decimals, bool IsActive, int Version);
+
+/// <summary><see cref="Removed"/>: the pair no longer has a rate entered for that day.</summary>
+public sealed record ExchangeRateChanged(string From, string To, DateOnly Date, decimal Rate, bool Removed, int Version);

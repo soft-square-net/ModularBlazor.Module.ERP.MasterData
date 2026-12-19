@@ -1,0 +1,181 @@
+@page "/erp-masterdata"
+@inherits MasterDataPageBase
+@using System.Net.Http.Json
+
+@* The tenant's companies: a table, and a form to add or change one. A company may point to an Organization unit. *@
+
+<PageHeader Title="@L["Companies"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata" />
+    <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New company"]</button>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(_form.Version is null ? L["New company"] : L["Company {0}", _form.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (_form.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="20" @bind="_form.Code" /></label>
+          <label class="mn-field">@L["Base currency"]
+            <select id="md-currency" class="mud-input-slot" required @bind="_form.BaseCurrency">
+              <option value="">@L["Choose…"]</option>
+              @foreach (var c in _currencies.Where(c => c.IsActive))
+              {
+                <option value="@c.Code">@c.Code — @Name(c.NameEn, c.NameAr)</option>
+              }
+            </select>
+          </label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        <label class="mn-field">@L["Country code"]<input id="md-country" class="mud-input-slot" dir="ltr" required maxlength="2" @bind="_form.Country" /></label>
+        <label class="mn-field">@L["Tax registration number"]<input class="mud-input-slot" dir="ltr" maxlength="50" @bind="_form.TaxNumber" /></label>
+        <label class="mn-field">@L["Commercial register"]<input class="mud-input-slot" dir="ltr" maxlength="50" @bind="_form.Register" /></label>
+        <label class="mn-field">@L["Fiscal year starts in month"]<input id="md-month" type="number" class="mud-input-slot" min="1" max="12" required @bind="_form.StartMonth" /></label>
+        <label class="mn-field">@L["Organization unit"]
+          <select id="md-unit" class="mud-input-slot" @bind="_form.UnitId">
+            <option value="">@L["None"]</option>
+            @foreach (var u in _units)
+            {
+              <option value="@u.Id.ToString()">@Indent(u)@Name(u.NameEn, u.NameAr)</option>
+            }
+            @if (_form.UnitId.Length > 0 && _units.All(u => u.Id.ToString() != _form.UnitId))
+            {
+              <option value="@_form.UnitId">@L["The current unit (not listed)"]</option>
+            }
+          </select>
+        </label>
+        @if (_form.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No companies yet."]" />
+  </section>
+</div>
+
+@code {
+  private sealed record Unit(Guid Id, string Path, string NameEn, string NameAr, bool InTenant);
+
+  private sealed class CompanyForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string BaseCurrency { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public string Country { get; set; } = "EG";
+    public string? TaxNumber { get; set; }
+    public string? Register { get; set; }
+    public int StartMonth { get; set; } = 1;
+    public string UnitId { get; set; } = "";
+    public bool IsActive { get; set; } = true;
+  }
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "currency", title = L["Base currency"].Value, width = "140px" },
+    new { key = "country", title = L["Country code"].Value, width = "120px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<CompanyDto> _companies = [];
+  private List<CurrencyDto> _currencies = [];
+  private List<Unit> _units = [];
+  private CompanyForm? _form;
+
+  private static string Indent(Unit u) => new('\u00A0', Math.Max(0, u.Path.Count(c => c == '/') - 1) * 3);
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+    await LoadAsync();
+    await LoadUnitsAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    _currencies = [.. await Api.ListCurrenciesAsync()];
+    _companies = [.. await Api.ListCompaniesAsync()];
+    if (_table is not null)
+      await _table.SetDataAsync(_companies.Select(c => (object)new
+      {
+        id = c.Code,
+        name = Name(c.NameEn, c.NameAr),
+        currency = c.BaseCurrency,
+        country = c.Country,
+        state = c.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  // Units are optional: without Organization, or the right to read it, the list is empty and the rest works.
+  private async Task LoadUnitsAsync()
+  {
+    try
+    {
+      var units = await HttpClients.CreateClient(HttpClientNames.WebApi).GetFromJsonAsync<List<Unit>>("api/organization/local/units");
+      _units = [.. (units ?? []).Where(u => u.InTenant)];
+    }
+    catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or NotSupportedException or AccessTokenNotAvailableException)
+    {
+      _units = [];
+    }
+    StateHasChanged();
+  }
+
+  private void OpenCreate() => _form = new CompanyForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_companies.FirstOrDefault(c => c.Code == code) is not { } c) return;
+    _form = new CompanyForm
+    {
+      Version = c.Version, Code = c.Code, BaseCurrency = c.BaseCurrency, NameEn = c.NameEn, NameAr = c.NameAr, Country = c.Country,
+      TaxNumber = c.TaxRegistrationNumber, Register = c.CommercialRegister, StartMonth = c.FiscalYearStartMonth,
+      UnitId = c.UnitId?.ToString() ?? "", IsActive = c.IsActive,
+    };
+  }
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    Guid? unit = Guid.TryParse(f.UnitId, out var id) ? id : null;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdateCompanyAsync(f.Code, new CompanyEdit
+        {
+          Version = version, NameEn = f.NameEn, NameAr = f.NameAr, Country = f.Country, TaxRegistrationNumber = f.TaxNumber,
+          CommercialRegister = f.Register, FiscalYearStartMonth = f.StartMonth, UnitId = unit, IsActive = f.IsActive,
+        });
+      else
+        await Api.CreateCompanyAsync(new NewCompany
+        {
+          Code = f.Code, BaseCurrency = f.BaseCurrency, NameEn = f.NameEn, NameAr = f.NameAr, Country = f.Country,
+          TaxRegistrationNumber = f.TaxNumber, CommercialRegister = f.Register, FiscalYearStartMonth = f.StartMonth, UnitId = unit,
+        });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

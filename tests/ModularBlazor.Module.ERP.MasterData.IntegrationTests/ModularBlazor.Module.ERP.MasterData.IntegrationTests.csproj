@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Integration tests of Infrastructure: the MasterDataDbContext mappings and the specifications against a real
+       relational database (SQLite in memory), through the platform's repositories. -->
+
+  <ItemGroup>
+    <!-- The host-shared data layer (EF Core, the platform repositories), which the module compiles against only. -->
+    <PackageReference Include="soft.square.net.WebApi.Data" Version="$(ModularBlazorPlatformVersion)" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ModularBlazor.Module.ERP.MasterData.Infrastructure\ModularBlazor.Module.ERP.MasterData.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ModularBlazor.Module.ERP.MasterData.UseCases\ModularBlazor.Module.ERP.MasterData.UseCases.csproj" />
+  </ItemGroup>
+
+</Project>
