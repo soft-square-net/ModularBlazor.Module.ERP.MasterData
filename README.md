@@ -2,7 +2,8 @@
 
 MasterData: a runtime module of the [ModularBlazor](https://github.com/soft-square-net/ModularBlazor.Platform)
 platform, in [Ardalis Clean Architecture](https://github.com/ardalis/CleanArchitecture) layers. It was generated from
-the `platform-module-ca` template. It holds the ERP's companies, currencies and exchange rates.
+the `platform-module-ca` template. It holds the ERP's companies, currencies, exchange rates, parties (customers and
+suppliers), payment terms and tax codes.
 
 ## Layout
 
@@ -32,8 +33,15 @@ The module's id, route prefix and database schema are `erp-masterdata`; its perm
 | Company | A legal entity inside the tenant. Its code and base currency never change. It may point to an Organization unit |
 | Currency | Three-letter code, names in English and Arabic, 0 to 4 decimals |
 | Exchange rate | One rate per pair and day, `decimal(19, 6)`. Entering it again replaces it |
+| Party | A customer, a supplier or both, with contacts and bank accounts. An IBAN's check digits are verified |
+| Payment term | Due so many days after the invoice date, or after the end of its month |
+| Tax code | A percentage: value added tax, exempt, or withholding. Its code and kind never change |
 
-Nothing is deleted except a rate: companies and currencies are made inactive.
+Nothing is deleted except a rate: the rest is made inactive. Changes to a tax rate and to a party's bank accounts are
+kept with the record, with who made them and when.
+
+The common tax codes offered are Egypt's (VAT 14%, zero-rated, exempt, withholding 1%, 3% and 5%). **Have an
+accountant check them against the current law before using them.**
 
 ## The API (under `/api/erp-masterdata`)
 
@@ -45,14 +53,19 @@ Nothing is deleted except a rate: companies and currencies are made inactive.
 | `POST /currencies`, `POST /currencies/standard`, `PUT /currencies/{code}` | `erp-masterdata.write` |
 | `GET /rates`, `GET /rates/resolve?from=&to=&on=` | `erp-masterdata.read` |
 | `PUT /rates`, `DELETE /rates/{id}?version=` | `erp-masterdata.write` |
+| `GET /parties?search=&role=&page=&pageSize=`, `GET /parties/{code}` | `erp-masterdata.read` |
+| `POST /parties`, `PUT /parties/{code}` | `erp-masterdata.write` |
+| `GET /payment-terms`, `GET /tax-codes` | `erp-masterdata.read` |
+| `POST` (also `/standard`) and `PUT /{code}` on `/payment-terms` and `/tax-codes` | `erp-masterdata.write` |
 
 `resolve` gives the latest rate on or before the day, entered either way round. Lookups for other modules:
-`erp-masterdata.companies` and `erp-masterdata.currencies`, keyed by code.
+`erp-masterdata.companies`, `.currencies`, `.customers`, `.suppliers`, `.payment-terms` and `.tax-codes`, keyed by code.
 
 ## Events
 
-It publishes `erp-masterdata.company-changed.v1`, `.currency-changed.v1` and `.exchange-rate-changed.v1`, each with the
-whole record. It handles `org.unit-moved.v1` to keep the companies' unit paths.
+It publishes `erp-masterdata.company-changed.v1`, `.currency-changed.v1`, `.exchange-rate-changed.v1`, `.party-changed.v1`,
+`.payment-term-changed.v1` and `.tax-code-changed.v1`, each with the record (a party's without its contacts and bank
+accounts). It handles `org.unit-moved.v1` to keep the companies' unit paths.
 
 ## Organization
 

@@ -5,6 +5,9 @@ using soft.square.net.WebApi.Data;
 using ModularBlazor.Module.ERP.MasterData.Core.CompanyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.CurrencyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.ExchangeRateAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.PaymentTermAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.TaxCodeAggregate;
 
 namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data;
 
@@ -26,6 +29,9 @@ public sealed class MasterDataDbContext(DbContextOptions<MasterDataDbContext> op
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<Currency> Currencies => Set<Currency>();
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+    public DbSet<Party> Parties => Set<Party>();
+    public DbSet<PaymentTerm> PaymentTerms => Set<PaymentTerm>();
+    public DbSet<TaxCode> TaxCodes => Set<TaxCode>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

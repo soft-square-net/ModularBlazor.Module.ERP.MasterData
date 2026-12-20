@@ -1,0 +1,145 @@
+@page "/erp-masterdata/tax-codes"
+@inherits MasterDataPageBase
+@using System.Globalization
+
+<PageHeader Title="@L["Tax codes"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/tax-codes" />
+    <div class="mn-actions">
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="AddStandardAsync" disabled="@Busy">@L["Add Egypt's common codes"]</button>
+      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New tax code"]</button>
+    </div>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(_form.Version is null ? L["New tax code"] : L["Tax code {0}", _form.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (_form.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="20" @bind="_form.Code" /></label>
+          <label class="mn-field">@L["Type"]
+            <select id="md-kind" class="mud-input-slot" @bind="_form.Kind">
+              @foreach (var kind in Kinds)
+              {
+                <option value="@kind">@KindName(kind)</option>
+              }
+            </select>
+          </label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        @if (_form.Kind != "Exempt")
+        {
+          <label class="mn-field">@L["Rate %"]<input id="md-rate" type="number" class="mud-input-slot" dir="ltr" min="0" max="100" step="0.000001" required @bind="_form.Rate" /></label>
+        }
+        @if (_form.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+      <History Title="@L["Rate changes"]" Entries="_form.History" />
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No tax codes yet."]" />
+  </section>
+</div>
+
+@code {
+  private static readonly string[] Kinds = ["Vat", "Exempt", "Withholding"];
+
+  private sealed class TaxForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public string Kind { get; set; } = "Vat";
+    public decimal Rate { get; set; }
+    public bool IsActive { get; set; } = true;
+    public IReadOnlyList<ChangeDto> History { get; init; } = [];
+  }
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "kind", title = L["Type"].Value, width = "200px" },
+    new { key = "rate", title = L["Rate %"].Value, width = "110px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<TaxCodeDto> _taxes = [];
+  private TaxForm? _form;
+
+  private string KindName(string kind) => kind switch
+  {
+    "Vat" => L["Value added tax"],
+    "Exempt" => L["Exempt"],
+    "Withholding" => L["Withholding tax"],
+    _ => kind,
+  };
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender) await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    _taxes = [.. await Api.ListTaxCodesAsync()];
+    if (_table is not null)
+      await _table.SetDataAsync(_taxes.Select(t => (object)new
+      {
+        id = t.Code,
+        name = Name(t.NameEn, t.NameAr),
+        kind = KindName(t.Kind),
+        rate = t.Rate.ToString("0.######", CultureInfo.InvariantCulture),
+        state = t.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private void OpenCreate() => _form = new TaxForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_taxes.FirstOrDefault(t => t.Code == code) is not { } t) return;
+    _form = new TaxForm { Version = t.Version, Code = t.Code, NameEn = t.NameEn, NameAr = t.NameAr, Kind = t.Kind, Rate = t.Rate, IsActive = t.IsActive, History = [.. t.History] };
+  }
+
+  private Task AddStandardAsync() => RunAsync(async () =>
+  {
+    var added = await Api.AddStandardTaxCodesAsync();
+    await MudTail.ToastAsync(L["{0} added.", added.Count], "success");
+  }, then: LoadAsync);
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    var rate = f.Kind == "Exempt" ? 0m : f.Rate;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdateTaxCodeAsync(f.Code, new TaxCodeEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, Rate = rate, IsActive = f.IsActive });
+      else
+        await Api.CreateTaxCodeAsync(new NewTaxCode { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, Kind = f.Kind, Rate = rate });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

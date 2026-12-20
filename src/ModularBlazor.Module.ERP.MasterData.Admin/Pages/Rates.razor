@@ -76,7 +76,7 @@
   private string _from = "";
   private string _to = "";
   private DateOnly _date = DateOnly.FromDateTime(DateTime.Today);
-  private double? _rate;
+  private decimal? _rate;
 
   private int LastPage => Math.Max(1, (_total + PageSize - 1) / PageSize);
 

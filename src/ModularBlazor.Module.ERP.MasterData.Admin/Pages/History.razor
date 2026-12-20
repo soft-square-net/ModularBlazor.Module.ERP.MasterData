@@ -1,0 +1,20 @@
+@using System.Globalization
+@inject IStringLocalizerFactory Texts
+
+@if (Entries.Count > 0)
+{
+  <details class="mn-history">
+    <summary>@Title (@Entries.Count)</summary>
+    <ul>
+      @foreach (var e in Entries)
+      {
+        <li><bdi dir="ltr">@e.ChangedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</bdi> · <bdi>@e.Details</bdi> <span class="mn-muted">@e.ChangedBy</span></li>
+      }
+    </ul>
+  </details>
+}
+
+@code {
+  [Parameter, EditorRequired] public string Title { get; set; } = "";
+  [Parameter, EditorRequired] public IReadOnlyList<ChangeDto> Entries { get; set; } = [];
+}

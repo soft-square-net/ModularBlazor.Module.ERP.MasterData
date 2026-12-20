@@ -59,6 +59,17 @@ public sealed class FakeApi : HttpMessageHandler
               "page": 1, "pageSize": 20, "total": 1 }
             """,
         ["/api/organization/local/units"] = "[]",
+        ["/api/erp-masterdata/parties"] = """
+            { "items": [ { "code": "D1", "nameEn": "Delta Foods", "nameAr": "دلتا للأغذية", "isCustomer": true, "isSupplier": false,
+                           "country": "EG", "isActive": true, "version": 0, "contacts": [], "bankAccounts": [], "history": [] } ],
+              "page": 1, "pageSize": 20, "total": 1 }
+            """,
+        ["/api/erp-masterdata/payment-terms"] = """
+            [ { "code": "NET30", "nameEn": "30 days", "nameAr": "30 يومًا", "dueDays": 30, "fromEndOfMonth": false, "isActive": true, "version": 0 } ]
+            """,
+        ["/api/erp-masterdata/tax-codes"] = """
+            [ { "code": "VAT14", "nameEn": "VAT 14%", "nameAr": "ضريبة 14%", "kind": "Vat", "rate": 14, "isActive": true, "version": 0, "history": [] } ]
+            """,
     };
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

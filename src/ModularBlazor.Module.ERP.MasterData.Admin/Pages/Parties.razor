@@ -1,0 +1,244 @@
+@page "/erp-masterdata/parties"
+@inherits MasterDataPageBase
+@using System.Globalization
+
+@* Customers and suppliers: a searchable table, and a form with their contacts and bank accounts. *@
+
+<PageHeader Title="@L["Parties"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/parties" />
+    <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New party"]</button>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is { } f)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(f.Version is null ? L["New party"] : L["Party {0}", f.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (f.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="20" @bind="f.Code" /></label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="f.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="f.NameAr" /></label>
+        <label class="mn-field mn-check"><input id="md-customer" type="checkbox" @bind="f.IsCustomer" /> @L["Customer"]</label>
+        <label class="mn-field mn-check"><input id="md-supplier" type="checkbox" @bind="f.IsSupplier" /> @L["Supplier"]</label>
+        <label class="mn-field">@L["Country code"]<input id="md-country" class="mud-input-slot" dir="ltr" required maxlength="2" @bind="f.Country" /></label>
+        <label class="mn-field">@L["Tax registration number"]<input id="md-tax-number" class="mud-input-slot" dir="ltr" maxlength="50" @bind="f.TaxNumber" /></label>
+        <label class="mn-field">@L["Payment term"]
+          <select id="md-term" class="mud-input-slot" @bind="f.PaymentTerm">
+            <option value="">@L["None"]</option>
+            @foreach (var t in _terms.Where(t => t.IsActive || t.Code == f.PaymentTerm))
+            {
+              <option value="@t.Code">@Name(t.NameEn, t.NameAr)</option>
+            }
+          </select>
+        </label>
+        <label class="mn-field">@L["Address"]<input class="mud-input-slot" dir="auto" maxlength="500" @bind="f.Address" /></label>
+        <label class="mn-field">@L["Email"]<input type="email" class="mud-input-slot" dir="ltr" maxlength="200" @bind="f.Email" /></label>
+        <label class="mn-field">@L["Phone"]<input type="tel" class="mud-input-slot" dir="ltr" maxlength="50" @bind="f.Phone" /></label>
+        @if (f.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="f.IsActive" /> @L["Active"]</label>
+        }
+
+        <fieldset class="mn-lines">
+          <legend>@L["Contacts"]</legend>
+          @foreach (var c in f.Contacts)
+          {
+            <div class="mn-line" @key="c" data-contact>
+              <input class="mud-input-slot" dir="auto" maxlength="200" aria-label="@L["Contact name"]" placeholder="@L["Contact name"]" required @bind="c.Name" />
+              <input class="mud-input-slot" dir="auto" maxlength="50" aria-label="@L["Role"]" placeholder="@L["Role"]" @bind="c.Role" />
+              <input type="email" class="mud-input-slot" dir="ltr" maxlength="200" aria-label="@L["Email"]" placeholder="@L["Email"]" @bind="c.Email" />
+              <input type="tel" class="mud-input-slot" dir="ltr" maxlength="50" aria-label="@L["Phone"]" placeholder="@L["Phone"]" @bind="c.Phone" />
+              <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-small" @onclick="() => f.Contacts.Remove(c)">@L["Remove"]</button>
+            </div>
+          }
+          <button type="button" id="md-add-contact" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => f.Contacts.Add(new())">@L["Add a contact"]</button>
+        </fieldset>
+
+        <fieldset class="mn-lines">
+          <legend>@L["Bank accounts"]</legend>
+          @foreach (var b in f.Banks)
+          {
+            <div class="mn-line" @key="b" data-bank>
+              <input class="mud-input-slot" dir="auto" maxlength="200" aria-label="@L["Bank name"]" placeholder="@L["Bank name"]" required @bind="b.BankName" />
+              <input class="mud-input-slot" dir="auto" maxlength="200" aria-label="@L["Account name"]" placeholder="@L["Account name"]" @bind="b.AccountName" />
+              <input class="mud-input-slot" dir="ltr" maxlength="50" aria-label="@L["Account number"]" placeholder="@L["Account number"]" @bind="b.AccountNumber" />
+              <input class="mud-input-slot" dir="ltr" maxlength="42" aria-label="IBAN" placeholder="IBAN" @bind="b.Iban" />
+              <input class="mud-input-slot" dir="ltr" maxlength="11" aria-label="SWIFT" placeholder="SWIFT" @bind="b.Swift" />
+              <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-small" @onclick="() => f.Banks.Remove(b)">@L["Remove"]</button>
+            </div>
+          }
+          <button type="button" id="md-add-bank" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => f.Banks.Add(new())">@L["Add a bank account"]</button>
+        </fieldset>
+
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+      <History Title="@L["Bank account changes"]" Entries="f.History" />
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <form class="mn-actions" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+      <label class="mn-field mn-inline">@L["Search"]<input id="md-search" type="search" class="mud-input-slot" dir="auto" @bind="_search" /></label>
+      <label class="mn-field">@L["Show"]
+        <select id="md-role" class="mud-input-slot" @bind="_role" @bind:after="SearchAsync">
+          <option value="">@L["All"]</option>
+          <option value="customer">@L["Customers"]</option>
+          <option value="supplier">@L["Suppliers"]</option>
+        </select>
+      </label>
+      <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@Busy">@L["Search"]</button>
+    </form>
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No parties found."]" />
+    <div class="mn-pager">
+      <span class="mud-typography mud-typography-body2 mn-muted">@(_total == 0 ? "" : L["Page {0} of {1} ({2} parties)", _page, LastPage, _total])</span>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page - 1)" disabled="@(Busy || _page <= 1)">@L["Previous"]</button>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page + 1)" disabled="@(Busy || _page >= LastPage)">@L["Next"]</button>
+    </div>
+  </section>
+</div>
+
+@code {
+  private sealed class ContactForm
+  {
+    public string Name { get; set; } = "";
+    public string? Role { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+  }
+
+  private sealed class BankForm
+  {
+    public string BankName { get; set; } = "";
+    public string? AccountName { get; set; }
+    public string? AccountNumber { get; set; }
+    public string? Iban { get; set; }
+    public string? Swift { get; set; }
+  }
+
+  private sealed class PartyForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public bool IsCustomer { get; set; }
+    public bool IsSupplier { get; set; }
+    public string Country { get; set; } = "EG";
+    public string? TaxNumber { get; set; }
+    public string PaymentTerm { get; set; } = "";
+    public string? Address { get; set; }
+    public string? Email { get; set; }
+    public string? Phone { get; set; }
+    public bool IsActive { get; set; } = true;
+    public List<ContactForm> Contacts { get; init; } = [];
+    public List<BankForm> Banks { get; init; } = [];
+    public IReadOnlyList<ChangeDto> History { get; init; } = [];
+  }
+
+  private const int PageSize = 20;
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "roles", title = L["Type"].Value, width = "170px" },
+    new { key = "tax", title = L["Tax registration number"].Value, width = "170px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<PartyDto> _parties = [];
+  private List<PaymentTermDto> _terms = [];
+  private PartyForm? _form;
+  private string _search = "";
+  private string _role = "";
+  private int _page = 1;
+  private int _total;
+
+  private int LastPage => Math.Max(1, (_total + PageSize - 1) / PageSize);
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+    await RunAsync(async () => _terms = [.. await Api.ListPaymentTermsAsync()]);
+    await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    var result = await Api.ListPartiesAsync(search: _search.Length == 0 ? null : _search, role: _role.Length == 0 ? null : _role, page: _page, pageSize: PageSize);
+    _total = result.Total;
+    _parties = [.. result.Items];
+    if (_table is not null)
+      await _table.SetDataAsync(_parties.Select(p => (object)new
+      {
+        id = p.Code,
+        name = Name(p.NameEn, p.NameAr),
+        roles = string.Join(" · ", new[] { p.IsCustomer ? L["Customer"].Value : null, p.IsSupplier ? L["Supplier"].Value : null }.Where(r => r is not null)),
+        tax = p.TaxRegistrationNumber ?? "",
+        state = p.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private async Task SearchAsync()
+  {
+    _page = 1;
+    await LoadAsync();
+  }
+
+  private async Task GoToAsync(int page)
+  {
+    _page = Math.Clamp(page, 1, LastPage);
+    await LoadAsync();
+  }
+
+  private void OpenCreate() => _form = new PartyForm { IsCustomer = _role != "supplier", IsSupplier = _role == "supplier" };
+
+  private void OpenEdit(string code)
+  {
+    if (_parties.FirstOrDefault(p => p.Code == code) is not { } p) return;
+    _form = new PartyForm
+    {
+      Version = p.Version, Code = p.Code, NameEn = p.NameEn, NameAr = p.NameAr, IsCustomer = p.IsCustomer, IsSupplier = p.IsSupplier,
+      Country = p.Country, TaxNumber = p.TaxRegistrationNumber, PaymentTerm = p.PaymentTermCode ?? "", Address = p.Address,
+      Email = p.Email, Phone = p.Phone, IsActive = p.IsActive, History = [.. p.History],
+      Contacts = [.. p.Contacts.Select(c => new ContactForm { Name = c.Name, Role = c.Role, Email = c.Email, Phone = c.Phone })],
+      Banks = [.. p.BankAccounts.Select(b => new BankForm { BankName = b.BankName, AccountName = b.AccountName, AccountNumber = b.AccountNumber, Iban = b.Iban, Swift = b.Swift })],
+    };
+  }
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    var details = new PartyDetails
+    {
+      NameEn = f.NameEn, NameAr = f.NameAr, IsCustomer = f.IsCustomer, IsSupplier = f.IsSupplier, TaxRegistrationNumber = f.TaxNumber,
+      Country = f.Country, Address = f.Address, Email = f.Email, Phone = f.Phone,
+      PaymentTermCode = f.PaymentTerm.Length == 0 ? null : f.PaymentTerm,
+      Contacts = [.. f.Contacts.Select(c => new PartyContact { Name = c.Name, Role = c.Role, Email = c.Email, Phone = c.Phone })],
+      BankAccounts = [.. f.Banks.Select(b => new PartyBankAccount { BankName = b.BankName, AccountName = b.AccountName, AccountNumber = b.AccountNumber, Iban = b.Iban, Swift = b.Swift })],
+    };
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdatePartyAsync(f.Code, new PartyEdit { Version = version, Details = details, IsActive = f.IsActive });
+      else
+        await Api.CreatePartyAsync(new NewParty { Code = f.Code, Details = details });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

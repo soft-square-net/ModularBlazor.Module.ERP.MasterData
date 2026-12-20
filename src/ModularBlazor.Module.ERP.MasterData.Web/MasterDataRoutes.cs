@@ -13,5 +13,8 @@ public sealed class MasterDataRoutes : ICarterModule
         CompanyEndpoints.Map(Group("/companies", "Companies"));
         CurrencyEndpoints.Map(Group("/currencies", "Currencies"));
         RateEndpoints.Map(Group("/rates", "Rates"));
+        PartyEndpoints.Map(Group("/parties", "Parties"));
+        PaymentTermEndpoints.Map(Group("/payment-terms", "PaymentTerms"));
+        TaxCodeEndpoints.Map(Group("/tax-codes", "TaxCodes"));
     }
 }

@@ -1,0 +1,121 @@
+@page "/erp-masterdata/payment-terms"
+@inherits MasterDataPageBase
+
+<PageHeader Title="@L["Payment terms"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/payment-terms" />
+    <div class="mn-actions">
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="AddStandardAsync" disabled="@Busy">@L["Add common terms"]</button>
+      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New payment term"]</button>
+    </div>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(_form.Version is null ? L["New payment term"] : L["Payment term {0}", _form.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (_form.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="20" @bind="_form.Code" /></label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        <label class="mn-field">@L["Due after (days)"]<input id="md-days" type="number" class="mud-input-slot" min="0" max="365" required @bind="_form.Days" /></label>
+        <label class="mn-field mn-check"><input id="md-month-end" type="checkbox" @bind="_form.EndOfMonth" /> @L["Count from the end of the month"]</label>
+        @if (_form.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No payment terms yet."]" />
+  </section>
+</div>
+
+@code {
+  private sealed class TermForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public int Days { get; set; } = 30;
+    public bool EndOfMonth { get; set; }
+    public bool IsActive { get; set; } = true;
+  }
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "days", title = L["Due after (days)"].Value, type = "number", width = "160px" },
+    new { key = "from", title = L["Counted from"].Value, width = "170px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<PaymentTermDto> _terms = [];
+  private TermForm? _form;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender) await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    _terms = [.. await Api.ListPaymentTermsAsync()];
+    if (_table is not null)
+      await _table.SetDataAsync(_terms.Select(t => (object)new
+      {
+        id = t.Code,
+        name = Name(t.NameEn, t.NameAr),
+        days = t.DueDays,
+        from = t.FromEndOfMonth ? L["End of month"].Value : L["Invoice date"].Value,
+        state = t.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private void OpenCreate() => _form = new TermForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_terms.FirstOrDefault(t => t.Code == code) is not { } t) return;
+    _form = new TermForm { Version = t.Version, Code = t.Code, NameEn = t.NameEn, NameAr = t.NameAr, Days = t.DueDays, EndOfMonth = t.FromEndOfMonth, IsActive = t.IsActive };
+  }
+
+  private Task AddStandardAsync() => RunAsync(async () =>
+  {
+    var added = await Api.AddStandardPaymentTermsAsync();
+    await MudTail.ToastAsync(L["{0} added.", added.Count], "success");
+  }, then: LoadAsync);
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdatePaymentTermAsync(f.Code, new PaymentTermEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, DueDays = f.Days, FromEndOfMonth = f.EndOfMonth, IsActive = f.IsActive });
+      else
+        await Api.CreatePaymentTermAsync(new NewPaymentTerm { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, DueDays = f.Days, FromEndOfMonth = f.EndOfMonth });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

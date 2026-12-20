@@ -11,6 +11,10 @@ public static class MasterDataEvents
     public const string CurrencyChanged = "erp-masterdata.currency-changed.v1";
     public const string ExchangeRateChanged = "erp-masterdata.exchange-rate-changed.v1";
 
+    public const string PartyChanged = "erp-masterdata.party-changed.v1";
+    public const string PaymentTermChanged = "erp-masterdata.payment-term-changed.v1";
+    public const string TaxCodeChanged = "erp-masterdata.tax-code-changed.v1";
+
     /// <summary>Organization's unit moves, to keep the companies' unit paths.</summary>
     public const string UnitMoved = "org.unit-moved.v1";
 
@@ -26,3 +30,13 @@ public sealed record CurrencyChanged(string Code, string NameEn, string NameAr, 
 
 /// <summary><see cref="Removed"/>: the pair no longer has a rate entered for that day.</summary>
 public sealed record ExchangeRateChanged(string From, string To, DateOnly Date, decimal Rate, bool Removed, int Version);
+
+public sealed record PartyChanged(
+    string Code, string NameEn, string NameAr, bool IsCustomer, bool IsSupplier, string? TaxRegistrationNumber, string Country,
+    string? PaymentTermCode, bool IsActive, int Version);
+
+public sealed record PaymentTermChanged(string Code, string NameEn, string NameAr, int DueDays, bool FromEndOfMonth, bool IsActive, int Version);
+
+/// <param name="Kind">"Vat", "Exempt" or "Withholding".</param>
+/// <param name="Rate">A percentage.</param>
+public sealed record TaxCodeChanged(string Code, string NameEn, string NameAr, string Kind, decimal Rate, bool IsActive, int Version);
