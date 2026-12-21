@@ -1,0 +1,229 @@
+@page "/erp-masterdata/items"
+@inherits MasterDataPageBase
+
+@* Goods and services: a searchable table, and a form. Whether an item is stocked and how it is tracked are chosen when it is created. *@
+
+<PageHeader Title="@L["Items"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/items" />
+    <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New item"]</button>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is { } f)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(f.Version is null ? L["New item"] : L["Item {0}", f.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (f.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="30" @bind="f.Code" /></label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="f.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="f.NameAr" /></label>
+        <label class="mn-field">@L["Unit"]
+          <select id="md-unit" class="mud-input-slot" required @bind="f.Unit">
+            <option value="">@L["Choose a unit"]</option>
+            @foreach (var u in _units.Where(u => u.IsActive || u.Code == f.Unit))
+            {
+              <option value="@u.Code">@u.Code · @Name(u.NameEn, u.NameAr)</option>
+            }
+          </select>
+        </label>
+        @if (f.Version is null)
+        {
+          <label class="mn-field mn-check"><input id="md-stockable" type="checkbox" @bind="f.IsStockable" /> @L["Kept in stock"]</label>
+          @if (f.IsStockable)
+          {
+            <label class="mn-field">@L["Tracking"]
+              <select id="md-tracking" class="mud-input-slot" @bind="f.Tracking">
+                @foreach (var t in Trackings)
+                {
+                  <option value="@t">@TrackingName(t)</option>
+                }
+              </select>
+            </label>
+          }
+          <p class="mud-typography mud-typography-caption mn-muted">@L["Whether an item is kept in stock and how it is tracked cannot be changed later."]</p>
+        }
+        else
+        {
+          <p class="mud-typography mud-typography-body2">@(f.IsStockable ? L["Kept in stock"] : L["A service or non-stock item"])@(f.IsStockable ? " · " + TrackingName(f.Tracking) : "")</p>
+        }
+        <label class="mn-field">@L["Barcode"]<input id="md-barcode" class="mud-input-slot" dir="ltr" maxlength="50" @bind="f.Barcode" /></label>
+        <label class="mn-field">@L["Sales tax code"]
+          <select id="md-sales-tax" class="mud-input-slot" @bind="f.SalesTax">
+            <option value="">@L["None"]</option>
+            @foreach (var t in _taxes.Where(t => t.IsActive || t.Code == f.SalesTax))
+            {
+              <option value="@t.Code">@t.Code · @Name(t.NameEn, t.NameAr)</option>
+            }
+          </select>
+        </label>
+        <label class="mn-field">@L["Purchase tax code"]
+          <select id="md-purchase-tax" class="mud-input-slot" @bind="f.PurchaseTax">
+            <option value="">@L["None"]</option>
+            @foreach (var t in _taxes.Where(t => t.IsActive || t.Code == f.PurchaseTax))
+            {
+              <option value="@t.Code">@t.Code · @Name(t.NameEn, t.NameAr)</option>
+            }
+          </select>
+        </label>
+        @if (f.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="f.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+      <History Title="@L["Unit and state changes"]" Entries="f.History" />
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <form class="mn-actions" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+      <label class="mn-field mn-inline">@L["Search"]<input id="md-search" type="search" class="mud-input-slot" dir="auto" @bind="_search" /></label>
+      <label class="mn-field mn-check"><input id="md-stock-only" type="checkbox" @bind="_stockOnly" @bind:after="SearchAsync" /> @L["Kept in stock only"]</label>
+      <button type="submit" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" disabled="@Busy">@L["Search"]</button>
+    </form>
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No items found."]" />
+    <div class="mn-pager">
+      <span class="mud-typography mud-typography-body2 mn-muted">@(_total == 0 ? "" : L["Page {0} of {1} ({2} items)", _page, LastPage, _total])</span>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page - 1)" disabled="@(Busy || _page <= 1)">@L["Previous"]</button>
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-small" @onclick="() => GoToAsync(_page + 1)" disabled="@(Busy || _page >= LastPage)">@L["Next"]</button>
+    </div>
+  </section>
+</div>
+
+@code {
+  private static readonly string[] Trackings = ["None", "Batch", "Serial"];
+
+  private sealed class ItemForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public string Unit { get; set; } = "";
+    public bool IsStockable { get; set; } = true;
+    public string Tracking { get; set; } = "None";
+    public string? Barcode { get; set; }
+    public string SalesTax { get; set; } = "";
+    public string PurchaseTax { get; set; } = "";
+    public bool IsActive { get; set; } = true;
+    public IReadOnlyList<ChangeDto> History { get; init; } = [];
+  }
+
+  private const int PageSize = 20;
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "140px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "unit", title = L["Unit"].Value, width = "100px" },
+    new { key = "tracking", title = L["Tracking"].Value, width = "190px" },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<ItemDto> _items = [];
+  private List<UnitDto> _units = [];
+  private List<TaxCodeDto> _taxes = [];
+  private ItemForm? _form;
+  private string _search = "";
+  private bool _stockOnly;
+  private int _page = 1;
+  private int _total;
+
+  private int LastPage => Math.Max(1, (_total + PageSize - 1) / PageSize);
+
+  private string TrackingName(string tracking) => tracking switch
+  {
+    "Batch" => L["By batch, with expiry date"],
+    "Serial" => L["By serial number"],
+    _ => L["Not tracked"],
+  };
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender) return;
+    await RunAsync(async () =>
+    {
+      _units = [.. await Api.ListUnitsAsync()];
+      _taxes = [.. await Api.ListTaxCodesAsync()];
+    });
+    await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    var result = await Api.ListItemsAsync(search: _search.Length == 0 ? null : _search, stockableOnly: _stockOnly, page: _page, pageSize: PageSize);
+    _total = result.Total;
+    _items = [.. result.Items];
+    if (_table is not null)
+      await _table.SetDataAsync(_items.Select(i => (object)new
+      {
+        id = i.Code,
+        name = Name(i.NameEn, i.NameAr),
+        unit = i.UnitCode,
+        tracking = i.IsStockable ? TrackingName(i.Tracking) : L["Service or non-stock"].Value,
+        state = i.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private async Task SearchAsync()
+  {
+    _page = 1;
+    await LoadAsync();
+  }
+
+  private async Task GoToAsync(int page)
+  {
+    _page = Math.Clamp(page, 1, LastPage);
+    await LoadAsync();
+  }
+
+  private void OpenCreate() => _form = new ItemForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_items.FirstOrDefault(i => i.Code == code) is not { } i) return;
+    _form = new ItemForm
+    {
+      Version = i.Version, Code = i.Code, NameEn = i.NameEn, NameAr = i.NameAr, Unit = i.UnitCode, IsStockable = i.IsStockable, Tracking = i.Tracking,
+      Barcode = i.Barcode, SalesTax = i.SalesTaxCode ?? "", PurchaseTax = i.PurchaseTaxCode ?? "", IsActive = i.IsActive, History = [.. i.History],
+    };
+  }
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    var sales = f.SalesTax.Length == 0 ? null : f.SalesTax;
+    var purchase = f.PurchaseTax.Length == 0 ? null : f.PurchaseTax;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdateItemAsync(f.Code, new ItemEdit
+        {
+          Version = version, NameEn = f.NameEn, NameAr = f.NameAr, UnitCode = f.Unit, Barcode = f.Barcode,
+          SalesTaxCode = sales, PurchaseTaxCode = purchase, IsActive = f.IsActive
+        });
+      else
+        await Api.CreateItemAsync(new NewItem
+        {
+          Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, UnitCode = f.Unit, IsStockable = f.IsStockable,
+          Tracking = f.IsStockable ? f.Tracking : "None", Barcode = f.Barcode, SalesTaxCode = sales, PurchaseTaxCode = purchase
+        });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

@@ -7,7 +7,9 @@ using ModularBlazor.Module.ERP.MasterData.Core.CurrencyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.ExchangeRateAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.PaymentTermAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.ItemAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.TaxCodeAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.UnitAggregate;
 
 namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data;
 
@@ -32,6 +34,8 @@ public sealed class MasterDataDbContext(DbContextOptions<MasterDataDbContext> op
     public DbSet<Party> Parties => Set<Party>();
     public DbSet<PaymentTerm> PaymentTerms => Set<PaymentTerm>();
     public DbSet<TaxCode> TaxCodes => Set<TaxCode>();
+    public DbSet<UnitOfMeasure> Units => Set<UnitOfMeasure>();
+    public DbSet<Item> Items => Set<Item>();
 
     protected override void ConfigureModel(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

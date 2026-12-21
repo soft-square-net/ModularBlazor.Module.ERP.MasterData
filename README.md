@@ -36,8 +36,10 @@ The module's id, route prefix and database schema are `erp-masterdata`; its perm
 | Party | A customer, a supplier or both, with contacts and bank accounts. An IBAN's check digits are verified |
 | Payment term | Due so many days after the invoice date, or after the end of its month |
 | Tax code | A percentage: value added tax, exempt, or withholding. Its code and kind never change |
+| Unit of measure | What an item is counted in (piece, kilogram, box). Its code never changes; a starting list can be added |
+| Item | A good or a service: code, names, unit, barcode, default sales and purchase tax codes. **Whether it is kept in stock, and how stock is told apart (not tracked, by batch with expiry date, or by serial number), is set when it is created and never changes**: only a stocked item can be tracked. The unit and tax codes must exist and be active when chosen |
 
-Nothing is deleted except a rate: the rest is made inactive. Changes to a tax rate and to a party's bank accounts are
+Nothing is deleted except a rate: the rest is made inactive. Changes to a tax rate, to a party's bank accounts and to an item's unit or state are
 kept with the record, with who made them and when.
 
 The common tax codes offered are Egypt's (VAT 14%, zero-rated, exempt, withholding 1%, 3% and 5%). **Have an
@@ -55,17 +57,19 @@ accountant check them against the current law before using them.**
 | `PUT /rates`, `DELETE /rates/{id}?version=` | `erp-masterdata.write` |
 | `GET /parties?search=&role=&page=&pageSize=`, `GET /parties/{code}` | `erp-masterdata.read` |
 | `POST /parties`, `PUT /parties/{code}` | `erp-masterdata.write` |
-| `GET /payment-terms`, `GET /tax-codes` | `erp-masterdata.read` |
-| `POST` (also `/standard`) and `PUT /{code}` on `/payment-terms` and `/tax-codes` | `erp-masterdata.write` |
+| `GET /payment-terms`, `GET /tax-codes`, `GET /units` | `erp-masterdata.read` |
+| `POST` (also `/standard`) and `PUT /{code}` on `/payment-terms`, `/tax-codes` and `/units` | `erp-masterdata.write` |
+| `GET /items?search=&stockableOnly=&page=&pageSize=`, `GET /items/{code}` | `erp-masterdata.read` |
+| `POST /items`, `PUT /items/{code}` | `erp-masterdata.write` |
 
 `resolve` gives the latest rate on or before the day, entered either way round. Lookups for other modules:
-`erp-masterdata.companies`, `.currencies`, `.customers`, `.suppliers`, `.payment-terms` and `.tax-codes`, keyed by code.
+`erp-masterdata.companies`, `.currencies`, `.customers`, `.suppliers`, `.payment-terms`, `.tax-codes`, `.units` and `.items`, keyed by code.
 
 ## Events
 
 It publishes `erp-masterdata.company-changed.v1`, `.currency-changed.v1`, `.exchange-rate-changed.v1`, `.party-changed.v1`,
-`.payment-term-changed.v1` and `.tax-code-changed.v1`, each with the record (a party's without its contacts and bank
-accounts). It handles `org.unit-moved.v1` to keep the companies' unit paths.
+`.payment-term-changed.v1`, `.tax-code-changed.v1`, `.unit-changed.v1` and `.item-changed.v1`, each with the record (a party's without
+its contacts and bank accounts, an item's without its history). It handles `org.unit-moved.v1` to keep the companies' unit paths.
 
 ## Organization
 

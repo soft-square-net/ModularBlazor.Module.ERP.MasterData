@@ -14,6 +14,8 @@ public static class MasterDataEvents
     public const string PartyChanged = "erp-masterdata.party-changed.v1";
     public const string PaymentTermChanged = "erp-masterdata.payment-term-changed.v1";
     public const string TaxCodeChanged = "erp-masterdata.tax-code-changed.v1";
+    public const string UnitChanged = "erp-masterdata.unit-changed.v1";
+    public const string ItemChanged = "erp-masterdata.item-changed.v1";
 
     /// <summary>Organization's unit moves, to keep the companies' unit paths.</summary>
     public const string UnitMoved = "org.unit-moved.v1";
@@ -40,3 +42,10 @@ public sealed record PaymentTermChanged(string Code, string NameEn, string NameA
 /// <param name="Kind">"Vat", "Exempt" or "Withholding".</param>
 /// <param name="Rate">A percentage.</param>
 public sealed record TaxCodeChanged(string Code, string NameEn, string NameAr, string Kind, decimal Rate, bool IsActive, int Version);
+
+public sealed record UnitChanged(string Code, string NameEn, string NameAr, bool IsActive, int Version);
+
+/// <param name="Tracking">"None", "Batch" or "Serial". Whether an item is stocked and how it is tracked never change.</param>
+public sealed record ItemChanged(
+    string Code, string NameEn, string NameAr, string UnitCode, bool IsStockable, string Tracking, string? Barcode,
+    string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive, int Version);

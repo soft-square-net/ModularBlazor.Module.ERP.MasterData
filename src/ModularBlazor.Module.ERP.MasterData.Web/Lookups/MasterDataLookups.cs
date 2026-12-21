@@ -3,7 +3,9 @@ using ModularBlazor.Module.ERP.MasterData.Core.CompanyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.CurrencyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.PaymentTermAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.ItemAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.TaxCodeAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.UnitAggregate;
 
 namespace ModularBlazor.Module.ERP.MasterData.Web.Lookups;
 
@@ -71,6 +73,24 @@ public sealed class MasterDataLookups : ILookupModule
             .Text("ar", t => t.IsActive ? t.NameAr : t.NameAr + " (غير نشط)")
             .SearchOn(nameof(TaxCode.Code), nameof(TaxCode.NameEn), nameof(TaxCode.NameAr))
             .OrderBy(t => t.Code)
+            .Permission(MasterDataPermissions.Read);
+
+        lookups.For<UnitOfMeasure>("units")
+            .Label("Units of measure", "What items are counted in.")
+            .Key(u => u.Code)
+            .Text(u => u.IsActive ? u.NameEn : u.NameEn + " (inactive)")
+            .Text("ar", u => u.IsActive ? u.NameAr : u.NameAr + " (غير نشط)")
+            .SearchOn(nameof(UnitOfMeasure.Code), nameof(UnitOfMeasure.NameEn), nameof(UnitOfMeasure.NameAr))
+            .OrderBy(u => u.Code)
+            .Permission(MasterDataPermissions.Read);
+
+        lookups.For<Item>("items")
+            .Label("Items", "Goods and services documents carry.")
+            .Key(i => i.Code)
+            .Text(i => i.IsActive ? i.NameEn : i.NameEn + " (inactive)")
+            .Text("ar", i => i.IsActive ? i.NameAr : i.NameAr + " (غير نشط)")
+            .SearchOn(nameof(Item.Code), nameof(Item.NameEn), nameof(Item.NameAr), nameof(Item.Barcode))
+            .OrderBy(i => i.Code)
             .Permission(MasterDataPermissions.Read);
     }
 }

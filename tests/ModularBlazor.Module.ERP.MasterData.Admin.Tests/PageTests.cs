@@ -75,4 +75,53 @@ public sealed class PageTests : MasterDataTestContext
         taxes.WaitForAssertion(() => Api.Calls.Select(c => c.Path).ShouldContain("/api/erp-masterdata/tax-codes"));
         taxes.FindAll("[role=alert]").ShouldBeEmpty();
     }
+
+    [Fact]
+    public void ItemsAskForUnitsTaxCodesAndAPageOfItems()
+    {
+        var page = Render<Items>();
+
+        page.WaitForAssertion(() => Api.Calls.Select(c => c.Path).ShouldBe(
+            ["/api/erp-masterdata/units", "/api/erp-masterdata/tax-codes", "/api/erp-masterdata/items"]));
+        page.FindAll("[role=alert]").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ANewItemOffersTrackingOnlyWhenKeptInStock()
+    {
+        var page = Render<Items>();
+        page.WaitForAssertion(() => Api.Calls.Count.ShouldBe(3));
+        page.FindAll("button").Single(b => b.TextContent.Trim() == "New item").Click();
+
+        page.Find("#md-unit").InnerHtml.ShouldContain("Piece");
+        page.Find("#md-tracking").InnerHtml.ShouldContain("By serial number");
+
+        page.Find("#md-stockable").Change(false);
+
+        page.FindAll("#md-tracking").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void AnExistingItemShowsItsTrackingAsText()
+    {
+        var page = Render<Items>();
+        page.WaitForAssertion(() => Api.Calls.Count.ShouldBe(3));
+
+        page.Instance.GetType().GetMethod("OpenEdit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(page.Instance, ["MILK"]);
+        page.Render();
+
+        page.FindAll("#md-tracking").ShouldBeEmpty();
+        page.Markup.ShouldContain("By batch, with expiry date");
+    }
+
+    [Fact]
+    public void UnitsLoadTheirListAndSpeakArabic() => InCulture("ar", () =>
+    {
+        var page = Render<Units>();
+
+        page.WaitForAssertion(() => Api.Calls.Select(c => c.Path).ShouldContain("/api/erp-masterdata/units"));
+        page.Markup.ShouldContain("وحدات القياس");
+        page.FindAll("[role=alert]").ShouldBeEmpty();
+    });
 }

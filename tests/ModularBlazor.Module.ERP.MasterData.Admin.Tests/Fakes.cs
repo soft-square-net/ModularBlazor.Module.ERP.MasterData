@@ -70,6 +70,14 @@ public sealed class FakeApi : HttpMessageHandler
         ["/api/erp-masterdata/tax-codes"] = """
             [ { "code": "VAT14", "nameEn": "VAT 14%", "nameAr": "ضريبة 14%", "kind": "Vat", "rate": 14, "isActive": true, "version": 0, "history": [] } ]
             """,
+        ["/api/erp-masterdata/units"] = """
+            [ { "code": "PCS", "nameEn": "Piece", "nameAr": "قطعة", "isActive": true, "version": 0 } ]
+            """,
+        ["/api/erp-masterdata/items"] = """
+            { "items": [ { "code": "MILK", "nameEn": "Milk", "nameAr": "لبن", "unitCode": "PCS", "isStockable": true, "tracking": "Batch",
+                           "isActive": true, "version": 0, "history": [] } ],
+              "page": 1, "pageSize": 20, "total": 1 }
+            """,
     };
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

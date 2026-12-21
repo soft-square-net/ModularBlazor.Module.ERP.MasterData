@@ -190,6 +190,78 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                     b.ToTable("erp_masterdata_exchange_rates", (string)null);
                 });
 
+            modelBuilder.Entity("ModularBlazor.Module.ERP.MasterData.Core.ItemAggregate.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("NUMBER(10)");
+
+                    OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(50)
+                        .HasColumnType("NVARCHAR2(50)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("NVARCHAR2(30)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("BOOLEAN");
+
+                    b.Property<bool>("IsStockable")
+                        .HasColumnType("BOOLEAN");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("PurchaseTaxCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)");
+
+                    b.Property<string>("SalesTaxCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("NVARCHAR2(20)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<string>("Tracking")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)");
+
+                    b.Property<string>("UnitCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("NUMBER(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Barcode");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("erp_masterdata_items", (string)null);
+                });
+
             modelBuilder.Entity("ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate.Party", b =>
                 {
                     b.Property<int>("Id")
@@ -369,6 +441,51 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                     b.ToTable("erp_masterdata_tax_codes", (string)null);
                 });
 
+            modelBuilder.Entity("ModularBlazor.Module.ERP.MasterData.Core.UnitAggregate.UnitOfMeasure", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("NUMBER(10)");
+
+                    OraclePropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("NVARCHAR2(10)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("BOOLEAN");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("NVARCHAR2(200)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("NVARCHAR2(64)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("NUMBER(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("erp_masterdata_units", (string)null);
+                });
+
             modelBuilder.Entity("soft.square.net.WebApi.Data.Messaging.InboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -431,6 +548,44 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                     b.HasIndex("SentAt", "OccurredAt");
 
                     b.ToTable("erp_masterdata_integration_outbox", (string)null);
+                });
+
+            modelBuilder.Entity("ModularBlazor.Module.ERP.MasterData.Core.ItemAggregate.Item", b =>
+                {
+                    b.OwnsMany("ModularBlazor.Module.ERP.MasterData.Core.ChangeHistory.ChangeEntry", "History", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("NUMBER(10)");
+
+                            OraclePropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTimeOffset>("ChangedAt")
+                                .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+
+                            b1.Property<string>("ChangedBy")
+                                .HasMaxLength(200)
+                                .HasColumnType("NVARCHAR2(200)");
+
+                            b1.Property<string>("Details")
+                                .IsRequired()
+                                .HasMaxLength(4000)
+                                .HasColumnType("NCLOB");
+
+                            b1.Property<int>("OwnerId")
+                                .HasColumnType("NUMBER(10)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("OwnerId");
+
+                            b1.ToTable("item_history", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("OwnerId");
+                        });
+
+                    b.Navigation("History");
                 });
 
             modelBuilder.Entity("ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate.Party", b =>

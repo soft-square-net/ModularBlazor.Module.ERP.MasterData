@@ -8,7 +8,7 @@ public static class MasterDataPermissions
 
     public static IReadOnlyList<PermissionDefinition> All { get; } =
     [
-        new(Read, "Read companies, currencies, exchange rates, parties, payment terms and tax codes."),
-        new(Write, "Create and change companies, currencies, exchange rates, parties, payment terms and tax codes.")
+        new(Read, "Read companies, currencies, exchange rates, parties, payment terms, tax codes, units and items."),
+        new(Write, "Create and change companies, currencies, exchange rates, parties, payment terms, tax codes, units and items.")
     ];
 }

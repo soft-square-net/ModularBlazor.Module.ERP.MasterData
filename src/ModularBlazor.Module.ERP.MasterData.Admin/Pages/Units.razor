@@ -1,0 +1,113 @@
+@page "/erp-masterdata/units"
+@inherits MasterDataPageBase
+
+<PageHeader Title="@L["Units of measure"]" />
+
+<div class="mud-container mn-page">
+  <header class="mn-header">
+    <Tabs Current="erp-masterdata/units" />
+    <div class="mn-actions">
+      <button type="button" class="mud-button-root mud-button-outlined mud-button-primary mud-button-medium" @onclick="AddStandardAsync" disabled="@Busy">@L["Add common units"]</button>
+      <button type="button" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" @onclick="OpenCreate" disabled="@Busy">@L["New unit"]</button>
+    </div>
+  </header>
+
+  @if (Error is not null)
+  {
+    <p class="mud-typography mud-typography-body2 mn-error" role="alert">@Error</p>
+  }
+
+  @if (_form is not null)
+  {
+    <section class="mud-paper mud-elevation-2 mn-card">
+      <h2 class="mud-typography mud-typography-h6">@(_form.Version is null ? L["New unit"] : L["Unit {0}", _form.Code])</h2>
+      <form class="mn-form" @onsubmit="SaveAsync" @onsubmit:preventDefault>
+        @if (_form.Version is null)
+        {
+          <label class="mn-field">@L["Code"]<input id="md-code" class="mud-input-slot" dir="ltr" required maxlength="10" @bind="_form.Code" /></label>
+        }
+        <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
+        <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        @if (_form.Version is not null)
+        {
+          <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
+        }
+        <div class="mn-row-actions">
+          <button type="submit" class="mud-button-root mud-button-filled mud-button-primary mud-button-medium" disabled="@Busy">@L["Save"]</button>
+          <button type="button" class="mud-button-root mud-button-text mud-button-surface mud-button-medium" @onclick="() => _form = null">@L["Cancel"]</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="mud-paper mud-elevation-1 mn-card">
+    <MudTailDataTable @ref="_table" Columns="Columns" OnRowClick="OpenEdit" EmptyText="@L["No units yet."]" />
+  </section>
+</div>
+
+@code {
+  private sealed class UnitForm
+  {
+    public int? Version { get; init; }
+    public string Code { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public bool IsActive { get; set; } = true;
+  }
+
+  private IReadOnlyList<object> Columns =>
+  [
+    new { key = "id", title = L["Code"].Value, width = "120px" },
+    new { key = "name", title = L["Name"].Value },
+    new { key = "state", title = L["State"].Value, width = "110px" },
+  ];
+
+  private MudTailDataTable? _table;
+  private List<UnitDto> _units = [];
+  private UnitForm? _form;
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender) await LoadAsync();
+  }
+
+  private async Task LoadAsync() => await RunAsync(async () =>
+  {
+    _units = [.. await Api.ListUnitsAsync()];
+    if (_table is not null)
+      await _table.SetDataAsync(_units.Select(u => (object)new
+      {
+        id = u.Code,
+        name = Name(u.NameEn, u.NameAr),
+        state = u.IsActive ? L["Active"].Value : L["Inactive"].Value,
+      }).ToList());
+  });
+
+  private void OpenCreate() => _form = new UnitForm();
+
+  private void OpenEdit(string code)
+  {
+    if (_units.FirstOrDefault(u => u.Code == code) is not { } u) return;
+    _form = new UnitForm { Version = u.Version, Code = u.Code, NameEn = u.NameEn, NameAr = u.NameAr, IsActive = u.IsActive };
+  }
+
+  private Task AddStandardAsync() => RunAsync(async () =>
+  {
+    var added = await Api.AddStandardUnitsAsync();
+    await MudTail.ToastAsync(L["{0} added.", added.Count], "success");
+  }, then: LoadAsync);
+
+  private async Task SaveAsync()
+  {
+    if (_form is not { } f) return;
+    await RunAsync(async () =>
+    {
+      if (f.Version is int version)
+        await Api.UpdateUnitAsync(f.Code, new UnitEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, IsActive = f.IsActive });
+      else
+        await Api.CreateUnitAsync(new NewUnit { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr });
+      await MudTail.ToastAsync(L["Saved."], "success");
+      _form = null;
+    }, then: LoadAsync);
+  }
+}

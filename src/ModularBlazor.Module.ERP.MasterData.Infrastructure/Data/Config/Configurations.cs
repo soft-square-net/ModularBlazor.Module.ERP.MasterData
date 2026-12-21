@@ -8,7 +8,9 @@ using ModularBlazor.Module.ERP.MasterData.Core.ExchangeRateAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.ChangeHistory;
 using ModularBlazor.Module.ERP.MasterData.Core.PartyAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.PaymentTermAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.ItemAggregate;
 using ModularBlazor.Module.ERP.MasterData.Core.TaxCodeAggregate;
+using ModularBlazor.Module.ERP.MasterData.Core.UnitAggregate;
 
 namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Config;
 
@@ -81,6 +83,39 @@ public sealed class TaxCodeConfiguration : IEntityTypeConfiguration<TaxCode>
         tax.Property(t => t.Version).IsConcurrencyToken();
         tax.HasIndex(t => new { t.TenantId, t.Code }).IsUnique();
         tax.OwnsMany(t => t.History, history => ChangeHistoryMapping.Map(history, "tax_code_history"));
+    }
+}
+
+public sealed class UnitConfiguration : IEntityTypeConfiguration<UnitOfMeasure>
+{
+    public void Configure(EntityTypeBuilder<UnitOfMeasure> unit)
+    {
+        unit.ToTable("units");
+        unit.Property(u => u.Code).HasMaxLength(UnitOfMeasure.CodeMaxLength);
+        unit.Property(u => u.NameEn).HasMaxLength(Rules.NameMaxLength);
+        unit.Property(u => u.NameAr).HasMaxLength(Rules.NameMaxLength);
+        unit.Property(u => u.Version).IsConcurrencyToken();
+        unit.HasIndex(u => new { u.TenantId, u.Code }).IsUnique();
+    }
+}
+
+public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
+{
+    public void Configure(EntityTypeBuilder<Item> item)
+    {
+        item.ToTable("items");
+        item.Property(i => i.Code).HasMaxLength(Item.CodeMaxLength);
+        item.Property(i => i.NameEn).HasMaxLength(Rules.NameMaxLength);
+        item.Property(i => i.NameAr).HasMaxLength(Rules.NameMaxLength);
+        item.Property(i => i.UnitCode).HasMaxLength(UnitOfMeasure.CodeMaxLength);
+        item.Property(i => i.Tracking).HasConversion<string>().HasMaxLength(10);
+        item.Property(i => i.Barcode).HasMaxLength(Item.BarcodeMaxLength);
+        item.Property(i => i.SalesTaxCode).HasMaxLength(TaxCode.CodeMaxLength);
+        item.Property(i => i.PurchaseTaxCode).HasMaxLength(TaxCode.CodeMaxLength);
+        item.Property(i => i.Version).IsConcurrencyToken();
+        item.HasIndex(i => new { i.TenantId, i.Code }).IsUnique();
+        item.HasIndex(i => new { i.TenantId, i.Barcode });
+        item.OwnsMany(i => i.History, history => ChangeHistoryMapping.Map(history, "item_history"));
     }
 }
 
