@@ -92,6 +92,7 @@ public sealed class UnitConfiguration : IEntityTypeConfiguration<UnitOfMeasure>
     {
         unit.ToTable("units");
         unit.Property(u => u.Code).HasMaxLength(UnitOfMeasure.CodeMaxLength);
+        unit.Property(u => u.EtaUnitCode).HasMaxLength(5);
         unit.Property(u => u.NameEn).HasMaxLength(Rules.NameMaxLength);
         unit.Property(u => u.NameAr).HasMaxLength(Rules.NameMaxLength);
         unit.Property(u => u.Version).IsConcurrencyToken();
@@ -110,6 +111,8 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
         item.Property(i => i.UnitCode).HasMaxLength(UnitOfMeasure.CodeMaxLength);
         item.Property(i => i.Tracking).HasConversion<string>().HasMaxLength(10);
         item.Property(i => i.Barcode).HasMaxLength(Item.BarcodeMaxLength);
+        item.Property(i => i.EtaCodeType).HasMaxLength(3);
+        item.Property(i => i.EtaCode).HasMaxLength(Item.EtaCodeMaxLength);
         item.Property(i => i.SalesTaxCode).HasMaxLength(TaxCode.CodeMaxLength);
         item.Property(i => i.PurchaseTaxCode).HasMaxLength(TaxCode.CodeMaxLength);
         item.Property(i => i.Version).IsConcurrencyToken();

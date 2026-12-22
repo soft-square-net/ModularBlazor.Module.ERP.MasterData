@@ -207,6 +207,14 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Pos
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<string>("EtaCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EtaCodeType")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -457,6 +465,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Pos
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<string>("EtaUnitCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");

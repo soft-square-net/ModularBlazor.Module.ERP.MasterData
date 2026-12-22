@@ -15,6 +15,38 @@ public sealed class ItemRules
     private static ItemDetails Details(string unit = "PCS", string? sales = null, string? purchase = null, string? barcode = null) =>
         new("Paper", null, unit, barcode, sales, purchase);
 
+    [Theory]
+    [InlineData("GS1", "6221234567890")]
+    [InlineData("gs1", "12345678")]
+    [InlineData("EGS", "EG-123456789-PEN.01")]
+    public void AnEtaCodeIsGs1DigitsOrAnEgsCode(string type, string code)
+    {
+        var item = Item.Create("PEN", Details() with { EtaCodeType = type, EtaCode = code }, true, Tracking.None, "u", Now);
+
+        (item.EtaCodeType, item.EtaCode).ShouldBe((type.ToUpperInvariant(), code));
+    }
+
+    [Theory]
+    [InlineData("GS1", "123", "8, 12, 13 or 14 digits")]
+    [InlineData("GS1", "62212345678AB", "8, 12, 13 or 14 digits")]
+    [InlineData("EGS", "bad code!", "English letters")]
+    [InlineData("XYZ", "123", "GS1 or EGS")]
+    [InlineData("GS1", null, "both its type")]
+    [InlineData(null, "123", "both its type")]
+    public void ABadEtaCodeIsRefused(string? type, string? code, string message) =>
+        Should.Throw<DomainException>(() => Item.Create("PEN", Details() with { EtaCodeType = type, EtaCode = code }, true, Tracking.None, "u", Now)).Message.ShouldContain(message);
+
+    [Fact]
+    public void AnItemNeedsNoEtaCodeAndAUnitsCodeIsShortAndUpperCase()
+    {
+        Item.Create("PEN", Details(), true, Tracking.None, "u", Now).EtaCode.ShouldBeNull();
+
+        UnitOfMeasure.Create("PCS", "Piece", null, " ea ").EtaUnitCode.ShouldBe("EA");
+        UnitOfMeasure.Create("PCS", "Piece", null).EtaUnitCode.ShouldBeNull();
+        Should.Throw<DomainException>(() => UnitOfMeasure.Create("PCS", "Piece", null, "E")).Message.ShouldContain("2 to 5");
+        StandardUnits.All.ShouldAllBe(u => u.EtaCode.Length >= 2);
+    }
+
     [Fact]
     public void OnlyAStockedItemIsTracked()
     {

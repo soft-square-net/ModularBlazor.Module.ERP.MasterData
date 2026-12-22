@@ -43,9 +43,9 @@ public sealed record PaymentTermChanged(string Code, string NameEn, string NameA
 /// <param name="Rate">A percentage.</param>
 public sealed record TaxCodeChanged(string Code, string NameEn, string NameAr, string Kind, decimal Rate, bool IsActive, int Version);
 
-public sealed record UnitChanged(string Code, string NameEn, string NameAr, bool IsActive, int Version);
+public sealed record UnitChanged(string Code, string NameEn, string NameAr, bool IsActive, int Version, string? EtaUnitCode = null);
 
 /// <param name="Tracking">"None", "Batch" or "Serial". Whether an item is stocked and how it is tracked never change.</param>
 public sealed record ItemChanged(
     string Code, string NameEn, string NameAr, string UnitCode, bool IsStockable, string Tracking, string? Barcode,
-    string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive, int Version);
+    string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive, int Version, string? EtaCodeType = null, string? EtaCode = null);

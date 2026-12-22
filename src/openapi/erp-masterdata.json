@@ -1344,6 +1344,18 @@
             "items": {
               "$ref": "#/components/schemas/ChangeDto"
             }
+          },
+          "etaCodeType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etaCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1399,6 +1411,18 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "etaCodeType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etaCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1585,6 +1609,18 @@
               "null",
               "string"
             ]
+          },
+          "etaCodeType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etaCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -1689,6 +1725,12 @@
             ]
           },
           "nameAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "etaUnitCode": {
             "type": [
               "null",
               "string"
@@ -2321,6 +2363,12 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          },
+          "etaUnitCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2351,6 +2399,12 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "etaUnitCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }

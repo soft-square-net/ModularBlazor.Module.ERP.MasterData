@@ -3090,6 +3090,12 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
         [System.ComponentModel.DataAnnotations.Required]
         public System.Collections.Generic.IReadOnlyList<ChangeDto> History { get; set; } = new System.Collections.Generic.List<ChangeDto>();
 
+        [System.Text.Json.Serialization.JsonPropertyName("etaCodeType")]
+        public string? EtaCodeType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaCode")]
+        public string? EtaCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -3129,6 +3135,12 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("isActive")]
         public bool IsActive { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaCodeType")]
+        public string? EtaCodeType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaCode")]
+        public string? EtaCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -3274,6 +3286,12 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
         [System.Text.Json.Serialization.JsonPropertyName("purchaseTaxCode")]
         public string? PurchaseTaxCode { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("etaCodeType")]
+        public string? EtaCodeType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaCode")]
+        public string? EtaCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -3384,6 +3402,9 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("nameAr")]
         public string? NameAr { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaUnitCode")]
+        public string? EtaUnitCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -3934,6 +3955,9 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
         [System.Text.Json.Serialization.JsonPropertyName("version")]
         public int Version { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("etaUnitCode")]
+        public string? EtaUnitCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -3960,6 +3984,9 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("isActive")]
         public bool IsActive { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("etaUnitCode")]
+        public string? EtaUnitCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

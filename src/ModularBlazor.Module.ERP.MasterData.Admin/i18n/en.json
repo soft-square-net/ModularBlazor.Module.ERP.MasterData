@@ -26,5 +26,8 @@
   "Not tracked": "Not tracked",
   "Service or non-stock": "Service or non-stock",
   "Credit limit": "Credit limit",
-  "No limit": "No limit"
+  "No limit": "No limit",
+  "ETA unit code": "ETA unit code",
+  "ETA code type": "ETA code type",
+  "ETA item code": "ETA item code"
 }

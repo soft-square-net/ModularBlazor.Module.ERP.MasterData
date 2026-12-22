@@ -57,6 +57,14 @@
           <p class="mud-typography mud-typography-body2">@(f.IsStockable ? L["Kept in stock"] : L["A service or non-stock item"])@(f.IsStockable ? " · " + TrackingName(f.Tracking) : "")</p>
         }
         <label class="mn-field">@L["Barcode"]<input id="md-barcode" class="mud-input-slot" dir="ltr" maxlength="50" @bind="f.Barcode" /></label>
+        <label class="mn-field">@L["ETA code type"]
+          <select id="md-eta-type" class="mud-input-slot" @bind="f.EtaCodeType">
+            <option value="">@L["None"]</option>
+            <option value="GS1">GS1</option>
+            <option value="EGS">EGS</option>
+          </select>
+        </label>
+        <label class="mn-field">@L["ETA item code"]<input id="md-eta-code" class="mud-input-slot" dir="ltr" maxlength="100" @bind="f.EtaCode" /></label>
         <label class="mn-field">@L["Sales tax code"]
           <select id="md-sales-tax" class="mud-input-slot" @bind="f.SalesTax">
             <option value="">@L["None"]</option>
@@ -116,6 +124,8 @@
     public bool IsStockable { get; set; } = true;
     public string Tracking { get; set; } = "None";
     public string? Barcode { get; set; }
+    public string EtaCodeType { get; set; } = "";
+    public string? EtaCode { get; set; }
     public string SalesTax { get; set; } = "";
     public string PurchaseTax { get; set; } = "";
     public bool IsActive { get; set; } = true;
@@ -199,7 +209,7 @@
     _form = new ItemForm
     {
       Version = i.Version, Code = i.Code, NameEn = i.NameEn, NameAr = i.NameAr, Unit = i.UnitCode, IsStockable = i.IsStockable, Tracking = i.Tracking,
-      Barcode = i.Barcode, SalesTax = i.SalesTaxCode ?? "", PurchaseTax = i.PurchaseTaxCode ?? "", IsActive = i.IsActive, History = [.. i.History],
+      Barcode = i.Barcode, EtaCodeType = i.EtaCodeType ?? "", EtaCode = i.EtaCode, SalesTax = i.SalesTaxCode ?? "", PurchaseTax = i.PurchaseTaxCode ?? "", IsActive = i.IsActive, History = [.. i.History],
     };
   }
 
@@ -214,13 +224,15 @@
         await Api.UpdateItemAsync(f.Code, new ItemEdit
         {
           Version = version, NameEn = f.NameEn, NameAr = f.NameAr, UnitCode = f.Unit, Barcode = f.Barcode,
-          SalesTaxCode = sales, PurchaseTaxCode = purchase, IsActive = f.IsActive
+          SalesTaxCode = sales, PurchaseTaxCode = purchase, IsActive = f.IsActive,
+          EtaCodeType = f.EtaCodeType.Length == 0 ? null : f.EtaCodeType, EtaCode = f.EtaCode
         });
       else
         await Api.CreateItemAsync(new NewItem
         {
           Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, UnitCode = f.Unit, IsStockable = f.IsStockable,
-          Tracking = f.IsStockable ? f.Tracking : "None", Barcode = f.Barcode, SalesTaxCode = sales, PurchaseTaxCode = purchase
+          Tracking = f.IsStockable ? f.Tracking : "None", Barcode = f.Barcode, SalesTaxCode = sales, PurchaseTaxCode = purchase,
+          EtaCodeType = f.EtaCodeType.Length == 0 ? null : f.EtaCodeType, EtaCode = f.EtaCode
         });
       await MudTail.ToastAsync(L["Saved."], "success");
       _form = null;

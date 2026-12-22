@@ -207,6 +207,14 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Sql
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<string>("EtaCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EtaCodeType")
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -457,6 +465,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Sql
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("EtaUnitCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");

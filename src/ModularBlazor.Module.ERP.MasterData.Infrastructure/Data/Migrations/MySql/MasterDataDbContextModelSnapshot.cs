@@ -195,6 +195,14 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.MyS
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
 
+                    b.Property<string>("EtaCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("EtaCodeType")
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");
 
@@ -437,6 +445,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.MyS
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("varchar(10)");
+
+                    b.Property<string>("EtaUnitCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("tinyint(1)");

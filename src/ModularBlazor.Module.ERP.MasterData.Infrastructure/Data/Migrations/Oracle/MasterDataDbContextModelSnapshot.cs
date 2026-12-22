@@ -207,6 +207,14 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                         .HasMaxLength(30)
                         .HasColumnType("NVARCHAR2(30)");
 
+                    b.Property<string>("EtaCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("NVARCHAR2(100)");
+
+                    b.Property<string>("EtaCodeType")
+                        .HasMaxLength(3)
+                        .HasColumnType("NVARCHAR2(3)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("BOOLEAN");
 
@@ -457,6 +465,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("NVARCHAR2(10)");
+
+                    b.Property<string>("EtaUnitCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("NVARCHAR2(5)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("BOOLEAN");

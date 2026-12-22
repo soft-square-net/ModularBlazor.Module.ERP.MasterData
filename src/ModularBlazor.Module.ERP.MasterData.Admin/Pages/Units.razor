@@ -28,6 +28,7 @@
         }
         <label class="mn-field">@L["Name in English"]<input id="md-name-en" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameEn" /></label>
         <label class="mn-field">@L["Name in Arabic"]<input id="md-name-ar" class="mud-input-slot" dir="auto" maxlength="200" @bind="_form.NameAr" /></label>
+        <label class="mn-field">@L["ETA unit code"]<input id="md-eta-unit" class="mud-input-slot" dir="ltr" maxlength="5" placeholder="EA, KGM, LTR" @bind="_form.EtaUnitCode" /></label>
         @if (_form.Version is not null)
         {
           <label class="mn-field mn-check"><input id="md-active" type="checkbox" @bind="_form.IsActive" /> @L["Active"]</label>
@@ -52,6 +53,7 @@
     public string Code { get; set; } = "";
     public string NameEn { get; set; } = "";
     public string NameAr { get; set; } = "";
+    public string? EtaUnitCode { get; set; }
     public bool IsActive { get; set; } = true;
   }
 
@@ -88,7 +90,7 @@
   private void OpenEdit(string code)
   {
     if (_units.FirstOrDefault(u => u.Code == code) is not { } u) return;
-    _form = new UnitForm { Version = u.Version, Code = u.Code, NameEn = u.NameEn, NameAr = u.NameAr, IsActive = u.IsActive };
+    _form = new UnitForm { Version = u.Version, Code = u.Code, NameEn = u.NameEn, NameAr = u.NameAr, EtaUnitCode = u.EtaUnitCode, IsActive = u.IsActive };
   }
 
   private Task AddStandardAsync() => RunAsync(async () =>
@@ -103,9 +105,9 @@
     await RunAsync(async () =>
     {
       if (f.Version is int version)
-        await Api.UpdateUnitAsync(f.Code, new UnitEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, IsActive = f.IsActive });
+        await Api.UpdateUnitAsync(f.Code, new UnitEdit { Version = version, NameEn = f.NameEn, NameAr = f.NameAr, EtaUnitCode = f.EtaUnitCode, IsActive = f.IsActive });
       else
-        await Api.CreateUnitAsync(new NewUnit { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr });
+        await Api.CreateUnitAsync(new NewUnit { Code = f.Code, NameEn = f.NameEn, NameAr = f.NameAr, EtaUnitCode = f.EtaUnitCode });
       await MudTail.ToastAsync(L["Saved."], "success");
       _form = null;
     }, then: LoadAsync);

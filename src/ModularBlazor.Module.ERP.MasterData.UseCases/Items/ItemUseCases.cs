@@ -10,10 +10,11 @@ namespace ModularBlazor.Module.ERP.MasterData.UseCases.Items;
 /// <param name="Tracking">"None", "Batch" or "Serial".</param>
 public sealed record ItemDto(
     string Code, string NameEn, string NameAr, string UnitCode, bool IsStockable, string Tracking, string? Barcode,
-    string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive, int Version, IReadOnlyList<ChangeDto> History)
+    string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive, int Version, IReadOnlyList<ChangeDto> History,
+    string? EtaCodeType = null, string? EtaCode = null)
 {
     public static ItemDto From(Item i) => new(i.Code, i.NameEn, i.NameAr, i.UnitCode, i.IsStockable, i.Tracking.ToString(), i.Barcode,
-        i.SalesTaxCode, i.PurchaseTaxCode, i.IsActive, i.Version, ChangeDto.From(i.History));
+        i.SalesTaxCode, i.PurchaseTaxCode, i.IsActive, i.Version, ChangeDto.From(i.History), i.EtaCodeType, i.EtaCode);
 }
 
 public sealed record ItemPage(IReadOnlyList<ItemDto> Items, int Page, int PageSize, int Total);
@@ -117,6 +118,6 @@ internal static class ItemEvents
 {
     public static void Publish(IIntegrationEvents events, Item i) => events.Publish(
         MasterDataEvents.ItemChanged,
-        new ItemChanged(i.Code, i.NameEn, i.NameAr, i.UnitCode, i.IsStockable, i.Tracking.ToString(), i.Barcode, i.SalesTaxCode, i.PurchaseTaxCode, i.IsActive, i.Version),
+        new ItemChanged(i.Code, i.NameEn, i.NameAr, i.UnitCode, i.IsStockable, i.Tracking.ToString(), i.Barcode, i.SalesTaxCode, i.PurchaseTaxCode, i.IsActive, i.Version, i.EtaCodeType, i.EtaCode),
         $"item:{i.Code}");
 }

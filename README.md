@@ -37,7 +37,7 @@ The module's id, route prefix and database schema are `erp-masterdata`; its perm
 | Payment term | Due so many days after the invoice date, or after the end of its month |
 | Tax code | A percentage: value added tax, exempt, or withholding. Its code and kind never change |
 | Unit of measure | What an item is counted in (piece, kilogram, box). Its code never changes; a starting list can be added |
-| Item | A good or a service: code, names, unit, barcode, default sales and purchase tax codes. **Whether it is kept in stock, and how stock is told apart (not tracked, by batch with expiry date, or by serial number), is set when it is created and never changes**: only a stocked item can be tracked. The unit and tax codes must exist and be active when chosen |
+| Item | A good or a service: code, names, unit, barcode, default sales and purchase tax codes, and the code the Egyptian tax authority (ETA) knows it by (GS1 barcode number or EGS code; both or neither). A unit carries its ETA unit code (EA, KGM, LTR…; the standard units come with theirs). **Whether it is kept in stock, and how stock is told apart (not tracked, by batch with expiry date, or by serial number), is set when it is created and never changes**: only a stocked item can be tracked. The unit and tax codes must exist and be active when chosen |
 
 Nothing is deleted except a rate: the rest is made inactive. Changes to a tax rate, to a party's bank accounts and to an item's unit or state are
 kept with the record, with who made them and when.

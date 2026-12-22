@@ -1,0 +1,57 @@
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.SqlServer
+{
+    /// <inheritdoc />
+    public partial class EtaCodes : Migration
+    {
+        /// <inheritdoc />
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.AddColumn<string>(
+                name: "EtaUnitCode",
+                schema: "erp_masterdata",
+                table: "units",
+                type: "nvarchar(5)",
+                maxLength: 5,
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "EtaCode",
+                schema: "erp_masterdata",
+                table: "items",
+                type: "nvarchar(100)",
+                maxLength: 100,
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "EtaCodeType",
+                schema: "erp_masterdata",
+                table: "items",
+                type: "nvarchar(3)",
+                maxLength: 3,
+                nullable: true);
+        }
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "EtaUnitCode",
+                schema: "erp_masterdata",
+                table: "units");
+
+            migrationBuilder.DropColumn(
+                name: "EtaCode",
+                schema: "erp_masterdata",
+                table: "items");
+
+            migrationBuilder.DropColumn(
+                name: "EtaCodeType",
+                schema: "erp_masterdata",
+                table: "items");
+        }
+    }
+}

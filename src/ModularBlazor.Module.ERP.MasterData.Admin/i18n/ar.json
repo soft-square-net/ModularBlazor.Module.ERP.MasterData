@@ -124,5 +124,8 @@
   "Not tracked": "بدون تتبع",
   "Service or non-stock": "خدمة أو غير مخزني",
   "Credit limit": "حد الائتمان",
-  "No limit": "بلا حد"
+  "No limit": "بلا حد",
+  "ETA unit code": "كود الوحدة (الضرائب)",
+  "ETA code type": "نوع الكود (الضرائب)",
+  "ETA item code": "كود الصنف (الضرائب)"
 }

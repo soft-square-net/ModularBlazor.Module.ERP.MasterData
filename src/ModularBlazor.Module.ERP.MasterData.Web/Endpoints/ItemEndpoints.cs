@@ -7,10 +7,12 @@ public static class ItemEndpoints
 {
     /// <param name="Tracking">"None", "Batch" or "Serial"; only a stocked item is tracked. Neither it nor IsStockable can be changed later.</param>
     public sealed record NewItem(
-        string Code, string? NameEn, string? NameAr, string UnitCode, bool IsStockable, string? Tracking, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode);
+        string Code, string? NameEn, string? NameAr, string UnitCode, bool IsStockable, string? Tracking, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode,
+        string? EtaCodeType = null, string? EtaCode = null);
 
     public sealed record ItemEdit(
-        int Version, string? NameEn, string? NameAr, string UnitCode, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive);
+        int Version, string? NameEn, string? NameAr, string UnitCode, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode, bool IsActive,
+        string? EtaCodeType = null, string? EtaCode = null);
 
     public static void Map(IEndpointRouteBuilder group)
     {
@@ -28,9 +30,9 @@ public static class ItemEndpoints
         (await sender.Send(new GetItemQuery(code), ct)).ToOkResult();
 
     private static async Task<Results<Created<ItemDto>, ProblemHttpResult>> CreateAsync(NewItem b, ISender sender, CancellationToken ct) =>
-        (await sender.Send(new CreateItemCommand(b.Code, new ItemDetails(b.NameEn, b.NameAr, b.UnitCode, b.Barcode, b.SalesTaxCode, b.PurchaseTaxCode),
+        (await sender.Send(new CreateItemCommand(b.Code, new ItemDetails(b.NameEn, b.NameAr, b.UnitCode, b.Barcode, b.SalesTaxCode, b.PurchaseTaxCode, b.EtaCodeType, b.EtaCode),
             b.IsStockable, b.Tracking), ct)).ToCreatedResult(i => $"items/{i.Code}");
 
     private static async Task<Results<Ok<ItemDto>, ProblemHttpResult>> UpdateAsync(string code, ItemEdit b, ISender sender, CancellationToken ct) =>
-        (await sender.Send(new UpdateItemCommand(code, b.Version, new ItemDetails(b.NameEn, b.NameAr, b.UnitCode, b.Barcode, b.SalesTaxCode, b.PurchaseTaxCode), b.IsActive), ct)).ToOkResult();
+        (await sender.Send(new UpdateItemCommand(code, b.Version, new ItemDetails(b.NameEn, b.NameAr, b.UnitCode, b.Barcode, b.SalesTaxCode, b.PurchaseTaxCode, b.EtaCodeType, b.EtaCode), b.IsActive), ct)).ToOkResult();
 }

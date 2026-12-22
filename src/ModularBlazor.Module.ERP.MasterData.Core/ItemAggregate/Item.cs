@@ -34,6 +34,11 @@ public sealed class Item : AggregateRoot<int>, ITenantOwned
     public string? Barcode { get; private set; }
     public string? SalesTaxCode { get; private set; }
     public string? PurchaseTaxCode { get; private set; }
+
+    /// <summary>For e-invoicing (ETA): "GS1" or "EGS", and the item's code of that kind. Both or neither.</summary>
+    public string? EtaCodeType { get; private set; }
+
+    public string? EtaCode { get; private set; }
     public bool IsActive { get; private set; }
     public int Version { get; private set; }
     public IReadOnlyList<ChangeEntry> History => _history;
@@ -64,6 +69,31 @@ public sealed class Item : AggregateRoot<int>, ITenantOwned
         Barcode = Rules.Optional(d.Barcode, BarcodeMaxLength, "The barcode");
         SalesTaxCode = Optional(d.SalesTaxCode);
         PurchaseTaxCode = Optional(d.PurchaseTaxCode);
+        (EtaCodeType, EtaCode) = EtaCodes(d.EtaCodeType, d.EtaCode);
+    }
+
+    public const int EtaCodeMaxLength = 100;
+
+    /// <summary>ETA wants every line to name an item by a GS1 code (8, 12, 13 or 14 digits) or an EGS code (letters, digits and <c>-_.</c>).</summary>
+    private static (string? Type, string? Code) EtaCodes(string? type, string? code)
+    {
+        var kind = string.IsNullOrWhiteSpace(type) ? null : type.Trim().ToUpperInvariant();
+        var text = string.IsNullOrWhiteSpace(code) ? null : code.Trim();
+        if (kind is null && text is null) return (null, null);
+        if (kind is null || text is null) throw new DomainException("An ETA item code needs both its type (GS1 or EGS) and its code.");
+        if (text.Length > EtaCodeMaxLength) throw new DomainException($"An ETA item code is at most {EtaCodeMaxLength} characters.");
+        switch (kind)
+        {
+            case "GS1":
+                if (!(text.Length is 8 or 12 or 13 or 14 && text.All(char.IsAsciiDigit))) throw new DomainException("A GS1 code is 8, 12, 13 or 14 digits.");
+                break;
+            case "EGS":
+                if (!text.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')) throw new DomainException("An EGS code has English letters, digits and - _ . only.");
+                break;
+            default:
+                throw new DomainException("The ETA code type is GS1 or EGS.");
+        }
+        return (kind, text);
     }
 
     private static string? Optional(string? code) => string.IsNullOrWhiteSpace(code) ? null : Rules.Code(code, TaxCodeAggregate.TaxCode.CodeMaxLength);
@@ -73,7 +103,7 @@ public sealed class Item : AggregateRoot<int>, ITenantOwned
 
 /// <summary>What an item's editor changes.</summary>
 public sealed record ItemDetails(
-    string? NameEn, string? NameAr, string? UnitCode, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode);
+    string? NameEn, string? NameAr, string? UnitCode, string? Barcode, string? SalesTaxCode, string? PurchaseTaxCode, string? EtaCodeType = null, string? EtaCode = null);
 
 public sealed class ItemByCodeSpec : SingleResultSpecification<Item>
 {
