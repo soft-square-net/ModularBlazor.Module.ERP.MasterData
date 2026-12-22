@@ -284,6 +284,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Pos
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)");
 
+                    b.Property<decimal?>("CreditLimit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("numeric(19,4)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");

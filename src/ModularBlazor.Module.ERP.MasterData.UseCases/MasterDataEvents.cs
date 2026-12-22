@@ -35,7 +35,7 @@ public sealed record ExchangeRateChanged(string From, string To, DateOnly Date, 
 
 public sealed record PartyChanged(
     string Code, string NameEn, string NameAr, bool IsCustomer, bool IsSupplier, string? TaxRegistrationNumber, string Country,
-    string? PaymentTermCode, bool IsActive, int Version);
+    string? PaymentTermCode, bool IsActive, int Version, decimal? CreditLimit = null);
 
 public sealed record PaymentTermChanged(string Code, string NameEn, string NameAr, int DueDays, bool FromEndOfMonth, bool IsActive, int Version);
 

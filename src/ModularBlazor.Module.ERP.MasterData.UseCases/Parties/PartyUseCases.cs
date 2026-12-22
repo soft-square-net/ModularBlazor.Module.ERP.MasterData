@@ -8,11 +8,11 @@ namespace ModularBlazor.Module.ERP.MasterData.UseCases.Parties;
 
 public sealed record PartyDto(
     string Code, string NameEn, string NameAr, bool IsCustomer, bool IsSupplier, string? TaxRegistrationNumber, string Country,
-    string? Address, string? Email, string? Phone, string? PaymentTermCode, bool IsActive, int Version,
+    string? Address, string? Email, string? Phone, string? PaymentTermCode, decimal? CreditLimit, bool IsActive, int Version,
     IReadOnlyList<PartyContact> Contacts, IReadOnlyList<PartyBankAccount> BankAccounts, IReadOnlyList<ChangeDto> History)
 {
     public static PartyDto From(Party p) => new(p.Code, p.NameEn, p.NameAr, p.IsCustomer, p.IsSupplier, p.TaxRegistrationNumber, p.Country,
-        p.Address, p.Email, p.Phone, p.PaymentTermCode, p.IsActive, p.Version, [.. p.Contacts], [.. p.BankAccounts], ChangeDto.From(p.History));
+        p.Address, p.Email, p.Phone, p.PaymentTermCode, p.CreditLimit, p.IsActive, p.Version, [.. p.Contacts], [.. p.BankAccounts], ChangeDto.From(p.History));
 }
 
 public sealed record PartyPage(IReadOnlyList<PartyDto> Items, int Page, int PageSize, int Total);
@@ -102,6 +102,6 @@ internal static class PartyEvents
 {
     public static void Publish(IIntegrationEvents events, Party p) => events.Publish(
         MasterDataEvents.PartyChanged,
-        new PartyChanged(p.Code, p.NameEn, p.NameAr, p.IsCustomer, p.IsSupplier, p.TaxRegistrationNumber, p.Country, p.PaymentTermCode, p.IsActive, p.Version),
+        new PartyChanged(p.Code, p.NameEn, p.NameAr, p.IsCustomer, p.IsSupplier, p.TaxRegistrationNumber, p.Country, p.PaymentTermCode, p.IsActive, p.Version, p.CreditLimit),
         $"party:{p.Code}");
 }

@@ -3495,6 +3495,9 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
         [System.Text.Json.Serialization.JsonPropertyName("bankAccounts")]
         public System.Collections.Generic.IReadOnlyList<PartyBankAccount>? BankAccounts { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("creditLimit")]
+        public decimal? CreditLimit { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -3546,6 +3549,9 @@ namespace ModularBlazor.Module.ERP.MasterData.Client
 
         [System.Text.Json.Serialization.JsonPropertyName("paymentTermCode")]
         public string? PaymentTermCode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("creditLimit")]
+        public decimal? CreditLimit { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("isActive")]
         public bool IsActive { get; set; } = default!;

@@ -122,5 +122,7 @@
   "By batch, with expiry date": "بالدفعة مع تاريخ الانتهاء",
   "By serial number": "بالرقم التسلسلي",
   "Not tracked": "بدون تتبع",
-  "Service or non-stock": "خدمة أو غير مخزني"
+  "Service or non-stock": "خدمة أو غير مخزني",
+  "Credit limit": "حد الائتمان",
+  "No limit": "بلا حد"
 }

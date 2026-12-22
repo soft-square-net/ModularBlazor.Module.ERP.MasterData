@@ -45,6 +45,23 @@ public sealed class PartyTests(PostgreSqlDatabase database) : IClassFixture<Post
     }
 
     [Fact]
+    public async Task KeepsACustomersCreditLimitAndCanClearIt()
+    {
+        await AddAsync("limit", Party.Create("D1", Details("Delta", true, false, "1") with { CreditLimit = 12_500.5m }, "u1", Now));
+        (await LoadAsync("limit", "D1")).CreditLimit.ShouldBe(12_500.5m);
+
+        await using (var context = database.For("limit"))
+        {
+            var repository = new EfRepository<Party>(context);
+            var party = (await repository.FirstOrDefaultAsync(new PartyByCodeSpec("D1"), Ct))!;
+            party.Update(Details("Delta", true, false, "1"), true, "u2", Now.AddMinutes(1));
+            await repository.UpdateAsync(party, Ct);
+        }
+
+        (await LoadAsync("limit", "D1")).CreditLimit.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task PagesAndSearchesByRole()
     {
         await AddAsync("paging",

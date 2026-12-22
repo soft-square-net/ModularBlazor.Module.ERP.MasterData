@@ -1855,6 +1855,13 @@
             "items": {
               "$ref": "#/components/schemas/PartyBankAccount"
             }
+          },
+          "creditLimit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -1871,6 +1878,7 @@
           "email",
           "phone",
           "paymentTermCode",
+          "creditLimit",
           "isActive",
           "version",
           "contacts",
@@ -1926,6 +1934,13 @@
               "null",
               "string"
             ]
+          },
+          "creditLimit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           },
           "isActive": {
             "type": "boolean"

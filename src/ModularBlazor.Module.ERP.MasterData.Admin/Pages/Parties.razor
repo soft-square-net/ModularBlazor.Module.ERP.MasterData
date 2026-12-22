@@ -41,6 +41,10 @@
             }
           </select>
         </label>
+        @if (f.IsCustomer)
+        {
+          <label class="mn-field">@L["Credit limit"]<input id="md-credit-limit" type="number" min="0" step="0.01" class="mud-input-slot" dir="ltr" placeholder="@L["No limit"]" @bind="f.CreditLimit" /></label>
+        }
         <label class="mn-field">@L["Address"]<input class="mud-input-slot" dir="auto" maxlength="500" @bind="f.Address" /></label>
         <label class="mn-field">@L["Email"]<input type="email" class="mud-input-slot" dir="ltr" maxlength="200" @bind="f.Email" /></label>
         <label class="mn-field">@L["Phone"]<input type="tel" class="mud-input-slot" dir="ltr" maxlength="50" @bind="f.Phone" /></label>
@@ -139,6 +143,7 @@
     public string Country { get; set; } = "EG";
     public string? TaxNumber { get; set; }
     public string PaymentTerm { get; set; } = "";
+    public decimal? CreditLimit { get; set; }
     public string? Address { get; set; }
     public string? Email { get; set; }
     public string? Phone { get; set; }
@@ -213,7 +218,7 @@
     _form = new PartyForm
     {
       Version = p.Version, Code = p.Code, NameEn = p.NameEn, NameAr = p.NameAr, IsCustomer = p.IsCustomer, IsSupplier = p.IsSupplier,
-      Country = p.Country, TaxNumber = p.TaxRegistrationNumber, PaymentTerm = p.PaymentTermCode ?? "", Address = p.Address,
+      Country = p.Country, TaxNumber = p.TaxRegistrationNumber, PaymentTerm = p.PaymentTermCode ?? "", CreditLimit = p.CreditLimit, Address = p.Address,
       Email = p.Email, Phone = p.Phone, IsActive = p.IsActive, History = [.. p.History],
       Contacts = [.. p.Contacts.Select(c => new ContactForm { Name = c.Name, Role = c.Role, Email = c.Email, Phone = c.Phone })],
       Banks = [.. p.BankAccounts.Select(b => new BankForm { BankName = b.BankName, AccountName = b.AccountName, AccountNumber = b.AccountNumber, Iban = b.Iban, Swift = b.Swift })],
@@ -228,6 +233,7 @@
       NameEn = f.NameEn, NameAr = f.NameAr, IsCustomer = f.IsCustomer, IsSupplier = f.IsSupplier, TaxRegistrationNumber = f.TaxNumber,
       Country = f.Country, Address = f.Address, Email = f.Email, Phone = f.Phone,
       PaymentTermCode = f.PaymentTerm.Length == 0 ? null : f.PaymentTerm,
+      CreditLimit = f.IsCustomer ? f.CreditLimit : null,
       Contacts = [.. f.Contacts.Select(c => new PartyContact { Name = c.Name, Role = c.Role, Email = c.Email, Phone = c.Phone })],
       BankAccounts = [.. f.Banks.Select(b => new PartyBankAccount { BankName = b.BankName, AccountName = b.AccountName, AccountNumber = b.AccountNumber, Iban = b.Iban, Swift = b.Swift })],
     };

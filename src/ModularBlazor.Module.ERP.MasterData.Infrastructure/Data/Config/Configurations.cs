@@ -133,6 +133,7 @@ public sealed class PartyConfiguration : IEntityTypeConfiguration<Party>
         party.Property(p => p.Email).HasMaxLength(Party.EmailMaxLength);
         party.Property(p => p.Phone).HasMaxLength(Party.TextMaxLength);
         party.Property(p => p.PaymentTermCode).HasMaxLength(PaymentTerm.CodeMaxLength);
+        party.Property(p => p.CreditLimit).HasPrecision(19, 4);
         party.Property(p => p.Version).IsConcurrencyToken();
         party.HasIndex(p => new { p.TenantId, p.Code }).IsUnique();
 

@@ -270,6 +270,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.MyS
                         .HasMaxLength(2)
                         .HasColumnType("varchar(2)");
 
+                    b.Property<decimal?>("CreditLimit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("decimal(19,4)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");

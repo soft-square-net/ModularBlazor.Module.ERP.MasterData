@@ -11,7 +11,7 @@ public sealed record PartyBankAccount(string BankName, string? AccountName, stri
 public sealed record PartyDetails(
     string? NameEn, string? NameAr, bool IsCustomer, bool IsSupplier, string? TaxRegistrationNumber, string? Country,
     string? Address, string? Email, string? Phone, string? PaymentTermCode,
-    IReadOnlyList<PartyContact>? Contacts, IReadOnlyList<PartyBankAccount>? BankAccounts);
+    IReadOnlyList<PartyContact>? Contacts, IReadOnlyList<PartyBankAccount>? BankAccounts, decimal? CreditLimit = null);
 
 /// <summary>A customer, a supplier, or both. Its code never changes: documents refer to it.</summary>
 public sealed class Party : AggregateRoot<int>, ITenantOwned
@@ -24,6 +24,9 @@ public sealed class Party : AggregateRoot<int>, ITenantOwned
     public const int SwiftMaxLength = 11;
     public const int MaxContacts = 20;
     public const int MaxBankAccounts = 10;
+
+    /// <summary>The largest credit limit a decimal(19,4) column holds, kept well under so sums fit.</summary>
+    public const decimal MaxCreditLimit = 999_999_999_999m;
 
     private readonly List<PartyContact> _contacts = [];
     private readonly List<PartyBankAccount> _bankAccounts = [];
@@ -43,6 +46,10 @@ public sealed class Party : AggregateRoot<int>, ITenantOwned
     public string? Email { get; private set; }
     public string? Phone { get; private set; }
     public string? PaymentTermCode { get; private set; }
+
+    /// <summary>What the customer may owe at most, in the company's currency (no limit when empty). Sales checks it when it approves an order.</summary>
+    public decimal? CreditLimit { get; private set; }
+
     public bool IsActive { get; private set; }
     public int Version { get; private set; }
     public IReadOnlyList<PartyContact> Contacts => _contacts;
@@ -79,12 +86,16 @@ public sealed class Party : AggregateRoot<int>, ITenantOwned
         var phone = Rules.Optional(d.Phone, TextMaxLength, "A phone number");
         var contacts = (d.Contacts ?? []).Select(Contact).ToList();
         var banks = (d.BankAccounts ?? []).Select(BankAccount).ToList();
+        if (d.CreditLimit is { } limit && (limit < 0 || limit > MaxCreditLimit || decimal.Round(limit, 2) != limit))
+            throw new DomainException("A credit limit is zero or more, with at most 2 decimals.");
+        if (d.CreditLimit is not null && !d.IsCustomer) throw new DomainException("Only a customer has a credit limit.");
         if (contacts.Count > MaxContacts) throw new DomainException($"A party has at most {MaxContacts} contacts.");
         if (banks.Count > MaxBankAccounts) throw new DomainException($"A party has at most {MaxBankAccounts} bank accounts.");
 
         (NameEn, NameAr, IsCustomer, IsSupplier, Country) = (nameEn, nameAr, d.IsCustomer, d.IsSupplier, country);
         (TaxRegistrationNumber, Address, Email, Phone) = (tax, address, email, phone);
         PaymentTermCode = string.IsNullOrWhiteSpace(d.PaymentTermCode) ? null : d.PaymentTermCode.Trim().ToUpperInvariant();
+        CreditLimit = d.CreditLimit;
 
         if (!_contacts.SequenceEqual(contacts))
         {

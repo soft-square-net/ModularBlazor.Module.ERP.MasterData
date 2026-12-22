@@ -20,6 +20,30 @@ public sealed class PartyRules
     public void APartyIsACustomerOrASupplier() =>
         Should.Throw<DomainException>(() => Party.Create("D1", Details(customer: false), "u", Now));
 
+    private static PartyDetails Limited(decimal? limit, bool customer = true) =>
+        Details(customer) with { CreditLimit = limit };
+
+    [Fact]
+    public void ACustomerKeepsItsCreditLimit()
+    {
+        var party = Party.Create("D1", Limited(25_000m), "u", Now);
+        party.CreditLimit.ShouldBe(25_000m);
+
+        party.Update(Limited(null), true, "u", Now);
+        party.CreditLimit.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(10.005)]
+    [InlineData(2_000_000_000_000)]
+    public void ACreditLimitIsZeroOrMoreWithTwoDecimals(double limit) =>
+        Should.Throw<DomainException>(() => Party.Create("D1", Limited((decimal)limit), "u", Now));
+
+    [Fact]
+    public void OnlyACustomerHasACreditLimit() =>
+        Should.Throw<DomainException>(() => Party.Create("D1", new PartyDetails("Delta", null, false, true, null, "eg", null, null, null, null, [], [], 100m), "u", Now));
+
     [Fact]
     public void AMistypedIbanIsRefused()
     {

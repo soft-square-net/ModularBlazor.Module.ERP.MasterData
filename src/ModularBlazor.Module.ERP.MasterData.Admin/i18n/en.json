@@ -24,5 +24,7 @@
   "By batch, with expiry date": "By batch, with expiry date",
   "By serial number": "By serial number",
   "Not tracked": "Not tracked",
-  "Service or non-stock": "Service or non-stock"
+  "Service or non-stock": "Service or non-stock",
+  "Credit limit": "Credit limit",
+  "No limit": "No limit"
 }

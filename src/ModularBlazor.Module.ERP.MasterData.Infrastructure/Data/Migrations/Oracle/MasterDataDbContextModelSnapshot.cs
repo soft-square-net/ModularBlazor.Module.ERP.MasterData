@@ -284,6 +284,10 @@ namespace ModularBlazor.Module.ERP.MasterData.Infrastructure.Data.Migrations.Ora
                         .HasMaxLength(2)
                         .HasColumnType("NVARCHAR2(2)");
 
+                    b.Property<decimal?>("CreditLimit")
+                        .HasPrecision(19, 4)
+                        .HasColumnType("DECIMAL(19,4)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(200)
                         .HasColumnType("NVARCHAR2(200)");

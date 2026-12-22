@@ -33,7 +33,7 @@ The module's id, route prefix and database schema are `erp-masterdata`; its perm
 | Company | A legal entity inside the tenant. Its code and base currency never change. It may point to an Organization unit |
 | Currency | Three-letter code, names in English and Arabic, 0 to 4 decimals |
 | Exchange rate | One rate per pair and day, `decimal(19, 6)`. Entering it again replaces it |
-| Party | A customer, a supplier or both, with contacts and bank accounts. An IBAN's check digits are verified |
+| Party | A customer, a supplier or both, with contacts and bank accounts. An IBAN's check digits are verified. A customer can have a **credit limit** (zero or more, 2 decimals; empty: no limit), which Sales checks when it approves an order |
 | Payment term | Due so many days after the invoice date, or after the end of its month |
 | Tax code | A percentage: value added tax, exempt, or withholding. Its code and kind never change |
 | Unit of measure | What an item is counted in (piece, kilogram, box). Its code never changes; a starting list can be added |
