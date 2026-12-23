@@ -7,7 +7,7 @@ namespace ModularBlazor.Module.ERP.MasterData.Web;
 
 public sealed class MasterDataModule : IRuntimeModule
 {
-    public ModuleManifest Manifest { get; } = new("erp-masterdata", "MasterData", "0.1.0", "erp-masterdata")
+    public ModuleManifest Manifest { get; } = new("erp-masterdata", "MasterData", "0.2.0", "erp-masterdata")
     {
         Description = "ERP master data: companies, currencies and exchange rates.",
         DefaultSettings = new Dictionary<string, string?> { ["MasterData:MaxPageSize"] = "100", ["MasterData:ApiBaseUrl"] = "" },

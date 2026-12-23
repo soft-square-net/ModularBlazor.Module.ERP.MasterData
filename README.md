@@ -23,8 +23,8 @@ docs/          clean-architecture.md: layers, dependency rules, adding a feature
 .github/       build.yml (build and test), openapi.yml (the OpenAPI drift check)
 ```
 
-The module's id, route prefix and database schema are `erp-masterdata`; its permissions are `erp-masterdata.read` and
-`erp-masterdata.write`.
+The module's id, route prefix and database schema are `erp-masterdata`; its permissions are `erp-masterdata.read`,
+`erp-masterdata.write` and `erp-masterdata.replay`.
 
 ## What it holds
 
@@ -61,6 +61,7 @@ accountant check them against the current law before using them.**
 | `POST` (also `/standard`) and `PUT /{code}` on `/payment-terms`, `/tax-codes` and `/units` | `erp-masterdata.write` |
 | `GET /items?search=&stockableOnly=&page=&pageSize=`, `GET /items/{code}` | `erp-masterdata.read` |
 | `POST /items`, `PUT /items/{code}` | `erp-masterdata.write` |
+| `POST /replay` | `erp-masterdata.replay` (blocked while acting as someone) |
 
 `resolve` gives the latest rate on or before the day, entered either way round. Lookups for other modules:
 `erp-masterdata.companies`, `.currencies`, `.customers`, `.suppliers`, `.payment-terms`, `.tax-codes`, `.units` and `.items`, keyed by code.
@@ -70,6 +71,14 @@ accountant check them against the current law before using them.**
 It publishes `erp-masterdata.company-changed.v1`, `.currency-changed.v1`, `.exchange-rate-changed.v1`, `.party-changed.v1`,
 `.payment-term-changed.v1`, `.tax-code-changed.v1`, `.unit-changed.v1` and `.item-changed.v1`, each with the record (a party's without
 its contacts and bank accounts, an item's without its history). It handles `org.unit-moved.v1` to keep the companies' unit paths.
+
+### Replay (for a module added later)
+
+A module that subscribes after the companies and items were made (Reporting is the first) never heard of them, and the platform deletes sent
+events after seven days, so the past cannot be read back. `POST /api/erp-masterdata/replay` sends `company-changed.v1` for every company and
+`item-changed.v1` for every item again, **as they are now**, built by the same code a normal change uses, each with the record's current
+version. A module that already holds that version ignores it, so a replay can be run twice. Nothing in MasterData changes. The answer counts
+the events sent per type. The currencies, rates, parties, payment terms, tax codes and units are not sent (no module that needs a replay reads them yet).
 
 ## Organization
 

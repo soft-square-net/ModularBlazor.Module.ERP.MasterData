@@ -18,5 +18,6 @@ public sealed class MasterDataRoutes : ICarterModule
         TaxCodeEndpoints.Map(Group("/tax-codes", "TaxCodes"));
         UnitEndpoints.Map(Group("/units", "Units"));
         ItemEndpoints.Map(Group("/items", "Items"));
+        ReplayEndpoints.Map(Group("/replay", "Replay"));
     }
 }

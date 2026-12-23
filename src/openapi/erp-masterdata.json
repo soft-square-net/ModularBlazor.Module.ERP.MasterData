@@ -3,7 +3,7 @@
   "info": {
     "title": "MasterData",
     "description": "ERP master data: companies, currencies and exchange rates.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "servers": [
     {
@@ -1044,6 +1044,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ItemDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/erp-masterdata/replay": {
+      "post": {
+        "tags": [
+          "Replay"
+        ],
+        "operationId": "MasterData_Replay",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayDto"
                 }
               }
             }
@@ -2225,6 +2245,36 @@
           }
         }
       },
+      "ReplayCount": {
+        "required": [
+          "event",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReplayDto": {
+        "required": [
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReplayCount"
+            }
+          }
+        }
+      },
       "ResolvedRate": {
         "required": [
           "from",
@@ -2462,6 +2512,9 @@
     },
     {
       "name": "Items"
+    },
+    {
+      "name": "Replay"
     }
   ]
 }
